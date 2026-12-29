@@ -220,6 +220,13 @@
           </div>
           <div id="assetList"></div>
         </details>
+        <div id="authorTools" class="row">
+          <span data-en="For maintainers">给维护者</span>
+          <button class="text" id="makeTable">
+            <span data-en="Make a README download table">生成 README 下载表</span
+            ><svg class="i"><use href="#arrow" /></svg>
+          </button>
+        </div>
       </section>
       <section id="audit" hidden>
         <div class="intro">
@@ -290,7 +297,27 @@
     <script src="src/archives.js"></script>
     <script src="src/labels.js"></script>
     <script src="src/core.js"></script>
+    <dialog id="tableDialog" aria-labelledby="tableHeading">
+      <div class="row">
+        <h2 id="tableHeading" data-en="Download table draft">下载表草稿</h2>
+        <button id="closeTable" class="text" data-en="Close">关闭</button>
+      </div>
+      <p
+        class="muted"
+        data-en="Links point to this exact release. Review all entries before publishing. Ambiguous variants and failed local checks have no direct links."
+      >
+        链接固定到当前版本。并列、待确认或本地核对异常的条目不生成直链。发布前请逐项复核。
+      </p>
+      <p id="tableCount"></p>
+      <textarea id="tableBody" readonly spellcheck="false" aria-label="Markdown"></textarea>
+      <div class="actions">
+        <button class="primary" id="copyTable" data-en="Copy Markdown">复制 Markdown</button
+        ><button class="secondary" id="saveTable" data-en="Save .md">下载 .md</button>
+      </div>
+      <p id="copyStatus" role="status" class="muted"></p>
+    </dialog>
     <script src="src/picker.js"></script>
+    <script src="src/table.js"></script>
     <script src="src/samples.js"></script>
     <script src="src/fixtures.js"></script>
     <script src="src/app.js"></script>

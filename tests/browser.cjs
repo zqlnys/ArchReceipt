@@ -48,6 +48,13 @@ async function shot(page, file) {
       const suffix = width === 1360 ? '' : '-' + width;
       await checkWidth(page, 'Home');
       await shot(page, 'archreceipt' + suffix);
+      await page.click('#makeTable');
+      await checkWidth(page, 'README table');
+      assert.match(
+        await download(page, '#saveTable'),
+        /github\.com\/localsend\/localsend\/releases\/download\//
+      );
+      await page.click('#closeTable');
       await page.click('#exclusions');
       assert.equal(await page.locator('.asset').count(), 20);
       await page.fill('#filter', 'arm64');

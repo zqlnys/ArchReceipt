@@ -1061,3 +1061,53 @@ input[type='checkbox'] {
     font-size: 16px;
   }
 }
+
+#authorTools {
+  justify-content: flex-end;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: -16px;
+  flex-wrap: wrap;
+}
+#tableDialog {
+  width: min(740px, 95vw);
+  max-height: 92dvh;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  padding: 23px;
+}
+#tableDialog::backdrop {
+  background: #1628427d;
+}
+#tableDialog p {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+#tableCount {
+  font-size: 14px;
+  color: var(--blue);
+}
+#tableBody {
+  display: block;
+  white-space: pre;
+  resize: vertical;
+  margin: 12px 0 16px;
+  height: 40vh;
+  font: 13px/1.7 var(--mono);
+  background: var(--bg);
+  overflow: auto;
+}
+#tableDialog .actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 740px) {
+  #authorTools {
+    margin-top: 0;
+  }
+  #tableDialog {
+    padding: 17px;
+  }
+}

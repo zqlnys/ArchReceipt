@@ -23,6 +23,10 @@ All four ZIP files in the [Factotum 0.7.0 case](docs/evidence.md) matched their 
 
 ![A real inspection showing two architecture mismatches](docs/inspection.png)
 
+## Give users a download table
+
+Below the attachment list, choose **Make a README download table**. Copy the Markdown or download it for review. Links are pinned to the selected public release. The draft marks filename-based choices and omits direct links for unresolved variants, unconfirmed architectures, prereleases or conflicting results in the current local check. Paste-only input cannot generate trusted release URLs. Recheck the package requirements and update the version when publishing.
+
 ## Pre-release checks
 
 ```sh

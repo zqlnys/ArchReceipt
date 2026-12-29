@@ -243,7 +243,7 @@
     };
     $('status').hidden = !code;
     $('status').textContent = messages[code] || messages.network;
-    $('loadRepo').disabled = code === 'loading';
+    $('loadRepo').disabled = $('makeTable').disabled = code === 'loading';
     $('result').inert = $('all').inert = code === 'loading';
   }
   function resetList() {
@@ -343,6 +343,7 @@
     return info[key] || key;
   }
   function render() {
+    $('authorTools').hidden = !release?.repo;
     $('filter').placeholder = tr('搜索文件名', 'Filter by filename');
     document
       .querySelectorAll('[data-sample]')
@@ -986,6 +987,39 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
+  $('makeTable').onclick = () => {
+    if (!release?.repo) return;
+    const r = globalThis.ArchTable.table(
+      release,
+      currentReport?.example ? [] : currentReport?.records || [],
+      en
+    );
+    const links = r.items.filter((i) => !i.manual).length;
+    $('tableCount').textContent =
+      release.repo + ' · ' + release.tag + ' · ' + links + tr(' 条直链', ' direct links');
+    $('tableBody').value = r.markdown;
+    $('copyStatus').textContent = '';
+    $('tableDialog').showModal();
+  };
+  $('closeTable').onclick = () => $('tableDialog').close();
+  $('saveTable').onclick = () => {
+    const url = URL.createObjectURL(new Blob([$('tableBody').value], { type: 'text/markdown' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'downloads.md';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+  $('copyTable').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('tableBody').value);
+      $('copyStatus').textContent = tr('已复制下载表。', 'Table copied.');
+    } catch {
+      $('tableBody').focus();
+      $('tableBody').select();
+      $('copyStatus').textContent = tr('已选中表格，请手动复制。', 'Table selected. Copy it manually.');
+    }
+  };
   $('os').onchange = () => {
     manualDevice = true;
     const os = $('os').value;
