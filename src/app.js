@@ -57,6 +57,7 @@
     '">' +
     content +
     '</a>';
+  const downloader = globalThis.ArchDownload?.({ $, tr, esc, size, P });
   function toast(message) {
     clearTimeout(timer);
     $('toast').hidden = false;
@@ -242,9 +243,10 @@
       ),
     };
     $('status').hidden = !code;
-    $('status').textContent = messages[code] || messages.network;
+    $('status').textContent = messages[code] || downloader?.message(code) || messages.network;
     $('loadRepo').disabled = $('makeTable').disabled = code === 'loading';
     $('result').inert = $('all').inert = code === 'loading';
+    if (downloader) $('transfer').inert = code === 'loading';
   }
   function resetList() {
     $('all').open = false;
@@ -285,7 +287,7 @@
       status('loading');
       const next = pasteMode
         ? P.pasted($('paste').value)
-        : await P.fetchRelease($('repo').value, controller.signal);
+        : await (downloader?.read || P.fetchRelease)($('repo').value, controller.signal);
       if (!manualDevice) await detect(true);
       if (seq !== sequence) return;
       release = next;
@@ -354,6 +356,7 @@
         )
       );
     if (!release) {
+      downloader?.refresh(null, null);
       if (!errorCode || errorCode === 'loading') {
         $('result').innerHTML =
           '<div class="receipt"><div class="ticketBody"><span class="stamp">' +
@@ -385,6 +388,7 @@
     const d = pref(),
       sel = (selection = P.recommend(release, d)),
       { lead, state, candidates, rows: list } = sel;
+    downloader?.refresh(release, sel);
     const sample = release.origin === 'sample';
     const badge = sample
       ? tr('示例快照', 'Example')
@@ -434,11 +438,12 @@
         esc([text, ...lead.notes.map(explain)].filter(Boolean).join(' ')) +
         '</div>';
       if (!sample && state === 'pick' && f.href && !release.prerelease)
-        actions += link(
-          f.href,
-          icon('download') + tr('从 GitHub 下载', 'Download on GitHub'),
-          'btn primary'
-        );
+        actions += downloader
+          ? '<button class="primary" id="toTransfer">' +
+            icon('download') +
+            tr('加速下载', 'Accelerate') +
+            '</button>'
+          : link(f.href, icon('download') + tr('从 GitHub 下载', 'Download on GitHub'), 'btn primary');
       else if (release.url)
         actions += link(release.url, tr('查看原发布页', 'View release') + icon('ext'), 'btn primary');
       actions +=
@@ -1051,6 +1056,7 @@
   $('auditTab').onclick = () => tab(true);
   $('filter').oninput = $('scope').onchange = renderList;
   $('choose').onclick = async (e) => {
+    if (e.target.closest('#toTransfer')) downloader?.focus();
     if (e.target.closest('#exclusions')) {
       $('all').open = true;
       $('filter').value = '';

@@ -15,6 +15,7 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231643e6'/%3E%3Cpath fill='white' d='M8 5h16v22l-4-3-4 3-4-3-4 3z'/%3E%3Cpath stroke='%231643e6' stroke-width='2.5' fill='none' d='m11 14 4 4 6-7'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="src/style.css" />
+    <link rel="stylesheet" href="src/download.css" />
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
@@ -159,6 +160,13 @@
                   </button>
                 </div>
               </form>
+              <div id="quickNetwork" class="row">
+                <button id="networkJump" class="text" hidden data-en="Proxy and hosts settings">
+                  设置下载代理与 hosts
+                </button>
+                <button class="text" id="quickPing" data-en="Test connection" hidden>单独 Ping</button>
+              </div>
+              <div id="connectivity" hidden role="status"></div>
               <p id="status" role="status" hidden></p>
               <div id="examples">
                 <span data-en="Try">示例</span
@@ -203,6 +211,147 @@
           </div>
           <div id="result" aria-live="polite"></div>
         </div>
+        <section class="card" id="transfer" hidden aria-labelledby="transferTitle">
+          <div class="row">
+            <h2>
+              <span class="num">03</span
+              ><span id="transferTitle" data-en="Accelerated download">加速下载</span>
+            </h2>
+            <span class="muted" id="transferTrust"></span>
+          </div>
+          <div class="transferGrid">
+            <label id="fileChoice"
+              ><span data-en="Release asset">下载文件</span
+              ><select id="selectedAsset"></select
+            ></label>
+            <label
+              ><span data-en="Route">下载线路</span
+              ><select id="mirror">
+                <option value="direct" data-en="GitHub direct">GitHub 直连</option>
+                <option value="auto" data-en="Fastest sample">测速自动选线</option>
+                <option value="net">ghproxy.net</option>
+                <option value="ghproxy">gh-proxy.com</option>
+              </select></label
+            >
+            <label
+              ><span data-en="Connections">分段并发</span
+              ><select id="workers">
+                <option value="1" data-en="Single">单连接</option>
+                <option value="2" data-en="2 parts">2 路</option>
+                <option value="4" selected data-en="4 parts">4 路</option>
+                <option value="8" data-en="8 parts">8 路</option>
+              </select></label
+            >
+            <button class="secondary" id="testRoutes" data-en="Ping & test">Ping 测速</button>
+            <button class="primary" id="startDownload">开始下载</button>
+          </div>
+          <div class="routeNote">
+            <label class="tick"
+              ><input type="checkbox" id="allowMirrors" /><span
+                data-en="Allow ghproxy.net and gh-proxy.com to see the public file URL"
+                >允许 ghproxy.net 和 gh-proxy.com 获取公开文件链接</span
+              ></label
+            >
+            <span class="muted" id="routeSummary"></span>
+          </div>
+          <p class="note" id="selectionNote"></p>
+          <p id="transferStatus" role="status" class="note" hidden></p>
+          <div id="speedTable" hidden></div>
+          <div id="fileJob" hidden>
+            <div class="row"><b id="jobName"></b><strong id="jobPercent"></strong></div>
+            <progress id="transferBar" max="100" value="0" aria-label="Download progress"></progress>
+            <p id="jobStats"></p>
+            <p id="jobResult" class="note"></p>
+            <div class="row" id="jobFooter">
+              <code id="jobHash"></code>
+              <button class="text" id="pauseDownload" data-en="Pause">暂停</button>
+              <button class="text" id="openDownload" data-en="Open folder">打开目录</button>
+            </div>
+          </div>
+          <details id="networkOptions">
+            <summary data-en="Proxy and hosts settings">代理与 hosts 设置</summary>
+            <div class="fields">
+              <label
+                ><span data-en="Connection">连接方式</span
+                ><select id="connection">
+                  <option value="direct" data-en="Direct">不使用代理</option>
+                  <option value="env" data-en="Use HTTPS_PROXY / NO_PROXY">
+                    读取环境变量 HTTPS_PROXY / NO_PROXY
+                  </option>
+                  <option value="manual" data-en="Custom proxy">手动指定代理</option>
+                  <option value="local" data-en="Override DNS in this app">仅在助手内改 hosts</option>
+                </select></label
+              >
+              <label id="proxyField" hidden
+                ><span data-en="Proxy URL with port">代理地址和端口</span
+                ><input
+                  type="password"
+                  autocapitalize="off"
+                  id="proxy"
+                  maxlength="1024"
+                  autocomplete="off"
+                  placeholder="http://127.0.0.1:7890"
+                  spellcheck="false"
+              /></label>
+            </div>
+            <p
+              data-en="HTTP, HTTPS and SOCKS5 apply to release lookup, tests and downloads. Credentials are kept in memory for this page only. No changes to the system proxy."
+            >
+              支持 HTTP、HTTPS 和
+              SOCKS5。读取发布页、测速和下载共用此设置。代理信息只留在当前页面，不修改系统代理。
+            </p>
+            <div class="hosts">
+              <h3 data-en="GitHub hostname mapping">GitHub 域名映射</h3>
+              <div class="fields">
+                <label
+                  ><span data-en="Hostname">域名</span
+                  ><select id="hostName">
+                    <option>github.com</option>
+                    <option>api.github.com</option>
+                    <option>release-assets.githubusercontent.com</option>
+                    <option>objects.githubusercontent.com</option>
+                    <option>github-releases.githubusercontent.com</option>
+                  </select></label
+                >
+                <label
+                  ><span data-en="Trusted public IP">可信公网 IP</span
+                  ><input
+                    id="hostIP"
+                    autocomplete="off"
+                    spellcheck="false"
+                    maxlength="64"
+                    placeholder="IPv4 / IPv6"
+                /></label>
+              </div>
+              <p
+                data-en="For temporary routing, select the in-app override above. System edits affect other apps, require admin access and replace only the single ArchReceipt entry. Each change creates a backup."
+              >
+                临时使用时选上方“仅在助手内改
+                hosts”。写入系统会影响其他应用，需要管理员权限。助手只管理一条映射，每次操作先备份，不覆盖你已有的其他映射。
+              </p>
+              <div class="row settingsIntro">
+                <button id="previewWrite" class="secondary" data-en="Preview system edit">
+                  预览写入系统
+                </button>
+                <button id="previewRemove" class="text" data-en="Preview undo">预览撤销助手映射</button>
+              </div>
+              <pre id="hostPlan" role="status" hidden></pre>
+              <button id="hostApply" class="primary" hidden data-en="Confirm system edit">
+                确认修改系统 hosts
+              </button>
+            </div>
+          </details>
+        </section>
+        <details id="downloadHint">
+          <summary data-en="Need Ping, mirror switching or resumable downloads?">
+            需要 Ping 测速、镜像切换或断点续传？
+          </summary>
+          <p
+            data-en="Open the ArchReceipt desktop application to access its download engine. The portable page and extension keep using browser downloads."
+          >
+            请运行 ArchReceipt 桌面版启用本地下载引擎、代理和 hosts 设置。单页版和扩展版使用浏览器下载。
+          </p>
+        </details>
         <details id="all" class="card">
           <summary>
             <span id="allTitle"></span><span id="allSubtitle"></span
@@ -285,7 +434,7 @@
         </p>
       </section>
       <footer>
-        <span>ArchReceipt&nbsp; 0.1.0</span
+        <span>ArchReceipt&nbsp; 0.2.0</span
         ><span
           data-en="Reading a repository contacts api.github.com. Examples and local checks work offline."
           >读取仓库时会请求 api.github.com。示例和文件检查可离线使用。</span
@@ -320,6 +469,7 @@
     <script src="src/table.js"></script>
     <script src="src/samples.js"></script>
     <script src="src/fixtures.js"></script>
+    <script src="src/download.js"></script>
     <script src="src/app.js"></script>
   </body>
 </html>

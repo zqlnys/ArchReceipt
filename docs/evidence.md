@@ -37,3 +37,15 @@ The first command should return 1 for these historical files. A similar historic
 ## Why these checks coexist
 
 [Yatko](https://github.com/argval/yatko) provides clean download links, platform detection and checksum information. [dra](https://github.com/devmatteini/dra) automates release asset selection and installation. [go-exec-format-doctor](https://github.com/soul-sol/go-exec-format-doctor) diagnoses a binary against a host. ArchReceipt joins a user-selected target, explanations for excluded files, local archive inspection and a multi-target CLI. The test above concerns a specific failure mode. It is not a head-to-head benchmark.
+
+## Desktop transfer checks · 0.2.0
+
+The live test used [bat v0.27.0](https://github.com/sharkdp/bat/releases/tag/v0.27.0), asset `bat-musl_0.27.0_musl-linux-amd64.deb`, 3,394,690 bytes. The three routes (GitHub, ghproxy.net and gh-proxy.com) served byte ranges and completed four-connection downloads in separate Linux runs. We recalculated the final digest outside the engine and compared it with the GitHub release API.
+
+```text
+SHA-256  732cea56a5ba0d3532b6ef654da0af6b682c13c3ee32676e70b5ef34443bfa27
+```
+
+This is a single public release, not a performance guarantee or an endorsement of the mirrors. The environment used a network proxy and reported HTTPS timings only. The ICMP path depends on the OS ping utility.
+
+The offline suite uses temporary directories for file, resume and hosts tests. It covers mismatched hashes, malformed ranges, fallback, name collisions, stale hosts previews, redirects, changed release metadata and an unauthenticated loopback request. No system hosts file was written during tests. Windows and macOS were cross-compiled. Native permission dialogs still need on-device checks.

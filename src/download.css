@@ -1,0 +1,242 @@
+#transfer {
+  margin-top: 18px;
+  padding: 22px 26px;
+  scroll-margin-top: 12px;
+}
+#transfer .row {
+  flex-wrap: wrap;
+}
+#transfer label {
+  font-size: 13px;
+  color: var(--muted);
+  display: block;
+  min-width: 0;
+}
+#transfer label > :is(input:not([type='checkbox']), select) {
+  margin-top: 5px;
+}
+#transfer :is(select, input) {
+  min-width: 0;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+#transfer .transferGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 195px 120px auto auto;
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0 12px;
+}
+#networkJump {
+  margin-top: 10px;
+  font-size: 13px;
+}
+#transfer .routeNote,
+#transfer label.tick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#transfer label.tick input {
+  flex-shrink: 0;
+}
+.routeNote {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+#transfer p {
+  overflow-wrap: anywhere;
+}
+#transfer .alert,
+#transfer .alert p {
+  color: var(--red);
+}
+#transfer .verified {
+  color: var(--green);
+}
+#transfer .note {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 9px;
+}
+#networkOptions {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+#networkOptions summary {
+  font-weight: 650;
+  color: var(--blue);
+}
+#networkOptions .fields {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  margin: 12px 0;
+}
+#networkOptions .settingsIntro {
+  margin-top: 16px;
+}
+#networkOptions .hosts {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+#hostPlan {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.75 var(--mono);
+  margin: 14px 0;
+}
+#hostApply {
+  background: #994622;
+  border-color: #994622;
+}
+#transfer progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: var(--blue);
+  margin: 12px 0;
+}
+#speedTable,
+#fileJob {
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+#fileJob {
+  padding: 15px 18px;
+  background: #f5f8ff;
+}
+#speedTable .measure {
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: 1fr 0.7fr 0.7fr 1fr 0.7fr 74px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+#speedTable .measure + .measure {
+  border-top: 1px solid var(--line);
+}
+#speedTable .chosen {
+  background: #f1f5ff;
+}
+#speedTable .measure.head {
+  background: #f5f7fa;
+  color: var(--muted);
+  font-size: 12px;
+}
+#transfer button.text {
+  font-size: 13px;
+}
+#transfer code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font: 13px/1.5 var(--mono);
+}
+#fileJob b {
+  overflow-wrap: anywhere;
+}
+#fileJob strong {
+  color: var(--blue);
+  font-size: 18px;
+}
+#jobFooter {
+  margin-top: 10px;
+}
+#jobStats {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+#downloadHint {
+  margin: 14px 0 0;
+}
+@media (max-width: 960px) {
+  #transfer .transferGrid {
+    grid-template-columns: minmax(0, 1fr) 1fr auto auto;
+  }
+  #fileChoice {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 740px) {
+  #transfer {
+    padding: 18px 16px;
+  }
+  #transfer .transferGrid,
+  #networkOptions .fields {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+  #speedTable .measure {
+    grid-template-columns: 1fr 1fr;
+    font-size: 12px;
+  }
+  #speedTable .measure.head {
+    display: none;
+  }
+  #speedTable .measure span[data-label]::before {
+    content: attr(data-label) ' ';
+    color: var(--muted);
+  }
+  #speedTable .measure b {
+    overflow-wrap: anywhere;
+  }
+  #speedTable .measure span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #transfer .row button {
+    max-width: 100%;
+  }
+  #transfer .transferGrid button {
+    padding-inline: 6px;
+  }
+  #fileJob {
+    padding: 12px;
+  }
+  #transfer .routeNote {
+    align-items: flex-start;
+  }
+}
+#quickNetwork {
+  flex-wrap: wrap;
+}
+#quickNetwork button {
+  margin-top: 10px;
+  font-size: 13px;
+}
+#connectivity {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+#connectivity .netRow {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) 56px 96px;
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+  align-items: center;
+}
+#connectivity .netRow :last-child {
+  text-align: right;
+}
+#connectivity .netRow b {
+  color: var(--ink);
+}
+#connectivity p {
+  margin-top: 9px;
+}
+@media (max-width: 430px) {
+  #connectivity .netRow {
+    grid-template-columns: minmax(0, 1fr) 43px 74px;
+  }
+}

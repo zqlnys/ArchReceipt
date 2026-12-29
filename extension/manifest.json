@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ArchReceipt",
   "description": "Open the GitHub release picker for the current project. Check your downloads locally.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "permissions": [
     "activeTab"
   ],

@@ -8,7 +8,28 @@ Pick a GitHub release asset for your device. After download, drop the file back 
 
 ![ArchReceipt picks a Windows build and explains the rejected alternatives](docs/picker.png)
 
-## Try it in a minute
+## Desktop download engine
+
+[See the desktop controls in a simulated transfer](docs/desktop.png)
+
+Run the binary for your platform as a regular user. It opens the UI in your default browser on a random `127.0.0.1` port. Keep the console open and its private link to yourself. Alternatively, build from source with Go 1.25 or newer and no third-party Go packages.
+
+```sh
+go run .
+go test ./...
+go build -trimpath -o ArchReceipt .
+./ArchReceipt --no-open --dir ./downloads
+```
+
+- Test GitHub connectivity before choosing an asset. The desktop picker accepts a public repository, a release page or an exact GitHub asset link. It rechecks the name, size and optional SHA-256 against the official release before starting.
+- Download directly by default. Opting into external mirrors discloses the public asset URL to ghproxy.net and gh-proxy.com. Compare ICMP when available, HTTPS response time and a sample of up to 256 KiB per route. Automatic selection uses the sample rate. Network conditions can change.
+- Use up to eight parallel connections on range-capable servers. Pause and reselect the same asset to reuse complete parts. Small assets or servers ignoring ranges use one stream. Without an official digest only single-stream GitHub downloads are enabled.
+- Completed files appear in `~/Downloads/ArchReceipt` with numbered names for collisions. Allow up to twice the file size for assembly, on a local volume supporting hard links. Maximum 64 GiB per nonempty file. A mismatched digest blocks publication and discards bad parts. A matching digest alone cannot establish publisher trust.
+- Configure HTTP, HTTPS or SOCKS5 with an explicit port, or choose environment proxy settings. The app can alternatively map one approved GitHub hostname to a trusted public IP while retaining TLS hostname validation. Neither option changes the system proxy.
+- System hosts editing is separate and opt-in. Preview the change, then explicitly confirm it. Windows can request elevation for just the one edit. On macOS or Linux the preview includes a one-shot terminal command. Edits refuse existing unmanaged aliases and changed previews. Each write makes a `hosts.ArchReceipt.*.bak` beside the original. Use **Preview undo** to remove only the managed block. Keep these backups private.
+- Use `--notices` for the [Go license](docs/GO-LICENSE.txt). Run `npm run test:desktop:ui` with Playwright for local-only UI integration tests. Browser pages and extensions do not launch or connect to the helper.
+
+## Try the portable browser tool in a minute
 
 1. Open `index.html` in a recent desktop browser. A LocalSend snapshot is ready, including its 23 attachments.
 2. Switch between a Windows x64 installer and a portable archive. Or try **Flow** to see why six APKs need both a processor and an edition.
@@ -58,7 +79,7 @@ Use `--expect` to require a set of canonical targets across the entire release. 
 - Header inspection covers PE, ELF and thin/fat Mach-O in raw files, ZIP, TAR, GZIP, TAR.GZ, APK and IPA. APK checks native ABI directories. An IPA checks a main executable under `Payload/*.app`. Generic ELF cannot prove a Linux distribution. An EXE may contain a bootstrapper. Signature, dependencies, safety and actual execution remain untested.
 - DMG, MSI, DEB, RPM and other opaque containers can be suggested by name. The browser can compare an available GitHub SHA-256 even when header inspection is inconclusive. The CLI checks headers only.
 - One archive level. 128 MiB per input, 192 MiB expanded, 4,096 entries, 512 recognized headers, 40 files per browser batch. Unsupported compression, encrypted ZIPs, ZIP64, repeated paths and malformed input require review. Archive names are never written to the filesystem.
-- **Network**. Find calls `api.github.com` without credentials. The project name and optional tag are sent to GitHub. Release and download links open GitHub when clicked. Examples, pasted names and local checks work offline. The app has no analytics or persistent storage. Browser support for compressed files depends on native `DecompressionStream`.
+- **Portable web app**. Find calls `api.github.com` without credentials. The project name and optional tag are sent to GitHub. Release and download links open GitHub when clicked. Examples, pasted names and local checks work offline. The app has no analytics or persistent storage. Browser support for compressed files depends on native `DecompressionStream`.
 
 ## Develop
 
