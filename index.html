@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src blob:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'"
+    />
+    <meta name="color-scheme" content="light" />
+    <title>ArchReceipt · GitHub 下载助手</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231643e6'/%3E%3Cpath fill='white' d='M8 5h16v22l-4-3-4 3-4-3-4 3z'/%3E%3Cpath stroke='%231643e6' stroke-width='2.5' fill='none' d='m11 14 4 4 6-7'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+      <symbol id="brand" viewBox="0 0 40 40">
+        <rect x="1" y="1" width="38" height="38" rx="10" fill="#1643e6" />
+        <path d="M10 7H30V33L25 30 20 33 15 30 10 33Z" fill="#fff" />
+        <path d="m14 18 5 5 8-10" fill="none" stroke="#1643e6" stroke-width="3" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" /></symbol>
+      <symbol id="ext" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></symbol>
+      <symbol id="inspect" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6M7 10l2 2 4-4" />
+      </symbol>
+      <symbol id="ico-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2" />
+        <path d="M15 5V3H3v13h2" />
+      </symbol>
+      <symbol id="file" viewBox="0 0 24 24">
+        <path d="M5 3h9l5 5v13H5zM14 3v6h5m-7 2v7m-3-3 3 3 3-3" />
+      </symbol>
+      <symbol id="box" viewBox="0 0 24 24">
+        <path d="M12 2 2.8 7v10l9.2 5 9.2-5V7L12 2Zm0 10L3 7m9 5 9-5M12 12v10M7 5l9 5v4" />
+      </symbol>
+      <symbol id="lock" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="11" rx="2" />
+        <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" />
+      </symbol>
+      <symbol id="tip" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v6m0-10v1" />
+      </symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+    </svg>
+    <header>
+      <div class="shell bar">
+        <div class="brand">
+          <svg width="35" height="35" aria-hidden="true"><use href="#brand" /></svg>ArchReceipt
+        </div>
+        <nav aria-label="Tools">
+          <button id="chooseTab" aria-pressed="true">
+            <svg class="i"><use href="#download" /></svg
+            ><span data-en="Pick a download">选下载包</span></button
+          ><button id="auditTab" aria-pressed="false">
+            <svg class="i"><use href="#inspect" /></svg><span data-en="Check files">验文件</span>
+          </button>
+        </nav>
+        <div class="right">
+          <span class="local"
+            ><svg class="i"><use href="#lock" /></svg
+            ><span data-en="Files stay local">文件不上传</span></span
+          ><button id="lang" lang="en" aria-label="Switch to English">EN</button>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <section id="choose">
+        <div class="intro">
+          <div>
+            <h1>
+              <span data-en="Which GitHub file">GitHub 上，</span
+              ><span class="accent" data-en=" should I download?">该下哪个包？</span>
+            </h1>
+            <p data-en="Paste a public release link, pick your device and see which file fits.">
+              贴入公开仓库或 Release 链接，按设备筛出合适的文件。
+            </p>
+          </div>
+          <svg class="illustration" viewBox="0 0 264 100" aria-hidden="true">
+            <g stroke="#7394fc" fill="none" stroke-width="1.5">
+              <path stroke-dasharray="4 5" d="M7 69h46q23 0 26-20t25-19h85m-41 38h92" />
+              <circle cx="6" cy="69" r="3" fill="#fff" />
+              <circle cx="241" cy="68" r="3" fill="#fff" />
+            </g>
+            <g transform="translate(96 6)" stroke-linejoin="round" stroke="#1643e6" stroke-width="1.8">
+              <path fill="#dbe5ff" d="M0 24 42 3l42 21-42 21Z" />
+              <path fill="#f7faff" d="m0 24 42 21v40L0 64Z" />
+              <path fill="#1643e6" d="m42 45 42-21v40L42 85Z" />
+              <path fill="#fff" d="m17 16 42 21v12l9-4V32L26 11Z" />
+              <path d="m7 52 19 10m-19-5 11 6" fill="none" />
+            </g>
+            <g transform="rotate(10 197 36)">
+              <rect
+                x="165"
+                y="12"
+                width="53"
+                height="33"
+                rx="4"
+                fill="#ffdf60"
+                stroke="#202d4c"
+                stroke-width="1.5"
+              />
+              <path
+                stroke="#202d4c"
+                stroke-width="2"
+                d="M172 18v20m4-20v20m7-20v20m3-20v20m6-20v20m4-20v20m3-20v20m6-20v20m5-20v20"
+              />
+            </g>
+          </svg>
+        </div>
+        <div class="workbench">
+          <div class="card forms">
+            <div class="formpart">
+              <div class="row">
+                <h2>
+                  <span class="num">01</span
+                  ><span id="sourceHeading" data-en="GitHub repository">GitHub 仓库</span>
+                </h2>
+                <button class="text" id="sourceMode" data-en="Paste file list">粘贴文件名</button>
+              </div>
+              <form id="sourceForm">
+                <div class="row inputRow">
+                  <input
+                    id="repo"
+                    aria-labelledby="sourceHeading"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="owner/repo"
+                    maxlength="700"
+                  />
+                  <button class="primary" id="loadRepo">
+                    <span data-en="Find">读取</span><svg class="i"><use href="#arrow" /></svg>
+                  </button>
+                </div>
+                <div id="pasteWrap" hidden>
+                  <textarea
+                    id="paste"
+                    rows="4"
+                    aria-labelledby="sourceHeading"
+                    spellcheck="false"
+                    maxlength="1000000"
+                    placeholder="demo-windows-x64.exe&#10;demo-mac-arm64.zip"
+                  ></textarea
+                  ><button
+                    class="primary"
+                    id="useList"
+                    type="button"
+                    data-en="Filter one filename per line"
+                  >
+                    按每行一个文件名筛选
+                  </button>
+                </div>
+              </form>
+              <p id="status" role="status" hidden></p>
+              <div id="examples">
+                <span data-en="Try">示例</span
+                ><button data-sample="localsend/localsend">LocalSend</button
+                ><button data-sample="obsproject/obs-studio">OBS</button
+                ><button data-sample="cli/cli">GitHub CLI</button
+                ><button data-sample="Flow-Tube/Flow">Flow</button
+                ><button data-sample="termux/termux-app">Termux</button>
+              </div>
+            </div>
+            <div class="formpart settings">
+              <div class="row">
+                <h2><span class="num">02</span><span data-en="Target device">目标设备</span></h2>
+                <button class="text" id="detect" data-en="Use this device">识别本机</button>
+              </div>
+              <div class="two">
+                <label
+                  ><span data-en="Operating system">系统</span
+                  ><select id="os">
+                    <option value="windows">Windows</option>
+                    <option value="macos">macOS</option>
+                    <option value="linux">Linux</option>
+                    <option value="android">Android</option>
+                    <option value="ios">iOS / iPadOS</option>
+                  </select></label
+                >
+                <label
+                  ><span data-en="Processor">处理器</span
+                  ><select id="arch"></select
+                ></label>
+              </div>
+              <label
+                ><span data-en="Package preference">安装偏好</span
+                ><select id="mode"></select
+              ></label>
+              <details id="cpuHelp">
+                <summary data-en="How do I find my processor?">不知道处理器型号？</summary>
+                <p id="howCpu"></p>
+              </details>
+              <p class="muted" id="detectStatus" role="status" hidden></p>
+            </div>
+          </div>
+          <div id="result" aria-live="polite"></div>
+        </div>
+        <details id="all" class="card">
+          <summary>
+            <span id="allTitle"></span><span id="allSubtitle"></span
+            ><svg class="i"><use href="#down" /></svg>
+          </summary>
+          <div class="row search">
+            <input type="search" id="filter" aria-label="Filter files" autocomplete="off" /><select
+              id="scope"
+              aria-label="Filter by compatibility"
+            >
+              <option value="all" data-en="All">全部</option>
+              <option value="yes" data-en="Candidates">候选</option>
+              <option value="no" data-en="Filtered out">已排除</option>
+            </select>
+          </div>
+          <div id="assetList"></div>
+        </details>
+      </section>
+      <section id="audit" hidden>
+        <div class="intro">
+          <div>
+            <h1>
+              <span data-en="Check ">核对</span
+              ><span class="accent" data-en="your download">下载文件</span>
+            </h1>
+            <p data-en="Compare release labels with native headers. No files run or leave your device.">
+              读包内程序头，核对平台与架构。全程不运行、不上传文件。
+            </p>
+          </div>
+          <button class="secondary" id="demoAudit" data-en="Try 4 example archives">
+            试试 4 个示例包
+          </button>
+        </div>
+        <div class="card" id="reference" hidden></div>
+        <div class="card upload">
+          <div id="drop">
+            <svg class="i big"><use href="#box" /></svg>
+            <div>
+              <h2 data-en="Drop files here">拖入发布文件</h2>
+              <p data-en="ZIP / TAR / TGZ / EXE / ELF / Mach-O / IPA / APK · up to 128 MiB per file">
+                ZIP / TAR / TGZ / EXE / ELF / Mach-O / IPA / APK · 单文件上限 128 MiB
+              </p>
+            </div>
+            <button class="primary" id="select">
+              <span data-en="Choose files">选择文件</span
+              ><svg class="i"><use href="#arrow" /></svg></button
+            ><input id="files" type="file" hidden multiple />
+          </div>
+          <details id="targets">
+            <summary data-en="Check for missing builds (optional)">检查是否漏发平台（可选）</summary>
+            <div id="matrix"></div>
+          </details>
+        </div>
+        <div id="progress" role="status" hidden></div>
+        <div id="output" hidden>
+          <div class="row auditTools">
+            <h2 id="summary" aria-live="polite"></h2>
+            <div class="actions">
+              <button class="text" id="markdown" data-en="Save Markdown">导出 Markdown</button
+              ><button class="text" id="json" data-en="Save JSON">导出 JSON</button
+              ><button class="text" id="clear" data-en="Clear">清空</button>
+            </div>
+          </div>
+          <p id="missing" hidden></p>
+          <div id="records"></div>
+        </div>
+        <p
+          class="advice"
+          data-en="Headers can describe an installer stub, not its payload. ELF does not prove a Linux distribution. This check cannot establish trust, signing, or launchability."
+        >
+          程序头可能仅代表安装器本身。ELF 不能证明适配某个 Linux
+          发行版。这项检查无法证明文件安全、签名有效或一定能运行。
+        </p>
+      </section>
+      <footer>
+        <span>ArchReceipt&nbsp; 0.1.0</span
+        ><span
+          data-en="Reading a repository contacts api.github.com. Examples and local checks work offline."
+          >读取仓库时会请求 api.github.com。示例和文件检查可离线使用。</span
+        >
+      </footer>
+    </main>
+    <div id="toast" role="status" hidden></div>
+    <script src="src/native.js"></script>
+    <script src="src/archives.js"></script>
+    <script src="src/labels.js"></script>
+    <script src="src/core.js"></script>
+    <script src="src/picker.js"></script>
+    <script src="src/samples.js"></script>
+    <script src="src/fixtures.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>
