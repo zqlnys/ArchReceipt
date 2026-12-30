@@ -91,4 +91,15 @@ node scripts/survey.cjs
 
 The optional browser suite requires Playwright and Chromium in the development environment. Run `npm run test:ui` and `node tests/extension.cjs` with a Chrome for Testing build for the extension. Set `CHROMIUM` to select a local executable. The main application and ordinary tests have no npm dependencies.
 
+### Verify a real download
+
+```sh
+npm run build:desktop
+npm run test:live
+```
+
+The optional live test downloads a pinned [bat release](https://github.com/sharkdp/bat/releases/tag/v0.27.0) into a temporary directory. It pauses and restarts the desktop program, verifies that complete ranges were reused, corrupts one test range to check that publication is blocked, and rechecks every successful file with Node's SHA-256. Downloaded files are never executed and the temporary directory is removed. The default test uses GitHub only.
+
+Use `npm run test:live -- --mirrors` to include gh-proxy.com and ghproxy.net. These services receive the public asset URL. Add `--env-proxy` to use the environment proxy. Set `ARCH_BINARY` to test an extracted desktop executable. Real network tests can fail on a rate limit, a route outage or a server that no longer supports ranges. [See the test record](docs/evidence.md).
+
 [Release picker](src/picker.js) · [Header readers](src/native.js) · [Archive readers](src/archives.js) · [Verdicts](src/core.js) · [Browser UI](src/app.js)

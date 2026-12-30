@@ -40,12 +40,25 @@ The first command should return 1 for these historical files. A similar historic
 
 ## Desktop transfer checks · 0.2.0
 
-The live test used [bat v0.27.0](https://github.com/sharkdp/bat/releases/tag/v0.27.0), asset `bat-musl_0.27.0_musl-linux-amd64.deb`, 3,394,690 bytes. The three routes (GitHub, ghproxy.net and gh-proxy.com) served byte ranges and completed four-connection downloads in separate Linux runs. We recalculated the final digest outside the engine and compared it with the GitHub release API.
+The live test used [bat v0.27.0](https://github.com/sharkdp/bat/releases/tag/v0.27.0), asset `bat-musl_0.27.0_musl-linux-amd64.deb`, 3,394,690 bytes. We recalculated the final digest outside the engine and compared it with the GitHub release API.
 
 ```text
 SHA-256  732cea56a5ba0d3532b6ef654da0af6b682c13c3ee32676e70b5ef34443bfa27
 ```
 
-This is a single public release, not a performance guarantee or an endorsement of the mirrors. The environment used a network proxy and reported HTTPS timings only. The ICMP path depends on the OS ping utility.
+On 2026-12-30 we ran the [opt-in live test](../tests/live-download.cjs) with the Linux x64 release and repeated it with the Windows x64 EXE under Wine 10 using a temporary C: directory and a path adapter. Both used the same environment proxy. A missing zlib1.dll in the initial Wine prefix prevented the certificate library from loading. Installing that Wine dependency resolved the issue. The packaged EXE was unchanged and TLS verification remained enabled.
+
+| Operation | Linux x64 | Windows x64 under Wine |
+| --- | --- | --- |
+| Pause on GitHub, exit, restart and resume on gh-proxy.com | 424,336 bytes reused | 424,336 bytes reused |
+| GitHub, gh-proxy.com and ghproxy.net selected individually | Each used four workers, no fallback | Each used four workers, no fallback |
+| Automatic route selection | GitHub, digest matched | GitHub, digest matched |
+| Change the requested file size | Blocked | Blocked |
+| Change a cached range without changing its length | Blocked and discarded | Blocked and discarded |
+| Verify all five completed files after name collisions | 5 of 5 matched | 5 of 5 matched |
+
+A separate GitHub-only Linux run verified three downloads with mirrors disabled. The HTTP CONNECT and SOCKS5 tests used local rejecting endpoints to confirm the proxy requests and the absence of direct fallback. The extension ran in Chrome for Testing. The web and desktop workflows ran at 1360, 768, 390 and 320 pixels.
+
+These results cover one public release. Mirror availability and speed vary. We measured HTTPS timings only. ICMP is disabled in proxy mode and otherwise depends on the OS ping utility.
 
 The offline suite uses temporary directories for file, resume and hosts tests. It covers mismatched hashes, malformed ranges, fallback, name collisions, stale hosts previews, redirects, changed release metadata and an unauthenticated loopback request. No system hosts file was written during tests. Windows and macOS were cross-compiled. Native permission dialogs still need on-device checks.

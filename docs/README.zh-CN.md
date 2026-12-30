@@ -29,6 +29,12 @@ GitHub 发布页写着 x64、ARM64、portable、FOSS，到底下哪个？选好�
 
 已编译程序不需要安装开发环境。源码需要 Go 1.25 或更新版本。可以直接执行 `go run .`、`go test ./...`，也可以在装有 Node.js 22+ 的环境运行 `npm run build:desktop`。`--no-open` 仅显示本机链接，`--dir` 指定下载位置，`--notices` 查看 Go 许可证。
 
+### 复测下载、断点续传和校验
+
+先运行 `npm run build:desktop`，再运行 `npm run test:live`。测试从 GitHub 下载固定版本的 bat，暂停后重启程序，核对实际复用的字节数。另一次会故意改坏临时分段，检查程序是否拦截错误文件并保留已下载的版本。所有文件均在临时目录中测试，不安装、不执行，测试后清理。
+
+默认只访问 GitHub。运行 `npm run test:live -- --mirrors` 会把公开附件链接交给 gh-proxy.com 和 ghproxy.net，并测试跨线路续传、手动切换和自动选线。使用系统环境代理时可追加 `--env-proxy`。如需复测已下载的桌面程序，将 `ARCH_BINARY` 设为其可执行文件路径。外部服务限流、停机或取消分段支持都可能影响复测。
+
 ## 单页版和浏览器扩展
 
 1. 用近期桌面浏览器打开 `index.html` 或已构建的 `ArchReceipt.html`。默认用 LocalSend 的 23 个附件演示，快照不会联网刷新。

@@ -16,6 +16,7 @@
     "build:desktop": "node scripts/desktop.cjs",
     "test:desktop:ui": "npm run build:desktop && node tests/desktop.cjs",
     "test:desktop": "go test ./...",
+    "test:live": "node tests/live-download.cjs",
     "survey": "node scripts/survey.cjs",
     "examples": "node examples/generate.cjs"
   },
