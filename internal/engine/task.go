@@ -18,6 +18,7 @@ type Status struct {
 	Reused   int64  `json:"reused"`
 	Workers  int    `json:"workers"`
 	Fallback string `json:"fallback,omitempty"`
+	ViaAPI   bool   `json:"viaAPI,omitempty"`
 	Digest   string `json:"digest,omitempty"`
 	Verified bool   `json:"verified"`
 	Path     string `json:"path,omitempty"`
@@ -93,6 +94,14 @@ func (m *Manager) run(ctx context.Context, q Request, c *connection) error {
 			return fault("unreachable")
 		}
 		route = probes[0].Route
+		if !probes[0].Range && q.Workers > 1 && t.Digest != "" && t.Size > sampleSize {
+			q.Workers = 1
+			m.change(func(s *Status) { s.Fallback = "single" })
+		}
 	}
-	return m.transfer(ctx, c, t, route, q.Workers)
+	err := m.transfer(ctx, c, t, route, q.Workers)
+	if c.fallback.active.Load() {
+		m.change(func(s *Status) { s.ViaAPI = s.Route == "direct" })
+	}
+	return err
 }

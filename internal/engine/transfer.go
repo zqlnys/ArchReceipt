@@ -247,11 +247,11 @@ func (m *Manager) fetchPart(ctx context.Context, c *connection, t Target, b bloc
 		}
 		span := fmt.Sprintf("bytes=%d-%d", b.start, b.end)
 		req, stop := context.WithTimeout(ctx, 3*time.Minute)
-		r, e := c.get(req, t.link(route), route, span)
+		r, e := c.getAsset(req, t, route, span)
 		var written int64
 		if e == nil {
 			switch {
-			case r.StatusCode == 200 && fullResponse(r, t.Size):
+			case fullResponse(r, t.Size), rangeRejected(r, t.Size):
 				e = fault("no-range")
 			case !validSpan(r, b.start, b.end, t.Size):
 				e = fault("response")
@@ -276,7 +276,7 @@ func (m *Manager) fetchPart(ctx context.Context, c *connection, t Target, b bloc
 		_ = parts.Remove(tmp)
 		m.change(func(s *Status) { s.Received -= written })
 		switch Code(e) {
-		case "no-range", "disk", "redirect", "response":
+		case "no-range", "disk", "redirect", "response", "rate":
 			return e
 		}
 		last = e
@@ -286,7 +286,7 @@ func (m *Manager) fetchPart(ctx context.Context, c *connection, t Target, b bloc
 func (m *Manager) whole(ctx context.Context, c *connection, t Target, f *os.File, route string) error {
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()
-	r, e := c.get(ctx, t.link(route), route, "")
+	r, e := c.getAsset(ctx, t, route, "")
 	if e != nil {
 		return e
 	}

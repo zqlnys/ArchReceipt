@@ -119,6 +119,7 @@ function verify(s, requested) {
     JSON.stringify({
       requested,
       actual: s.route,
+      viaAPI: !!s.viaAPI,
       workers: s.workers,
       received: s.received,
       reused: s.reused,

@@ -25,7 +25,7 @@ func response(code int, data []byte) *http.Response {
 }
 func fixture() ([]byte, Target) {
 	data := bytes.Repeat([]byte("ArchReceipt-fixture"), 120123)
-	return data, Target{"team/app", "v1.2", Asset{"app-windows-x64.zip", int64(len(data)), fmt.Sprintf("sha256:%x", sha256.Sum256(data)), "uploaded"}}
+	return data, Target{"team/app", "v1.2", Asset{Name: "app-windows-x64.zip", Size: int64(len(data)), Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(data)), State: "uploaded"}}
 }
 func simulated(data []byte, t Target, fn func(*http.Request) *http.Response) *connection {
 	return &connection{transport: rtFunc(func(r *http.Request) (*http.Response, error) {
@@ -150,6 +150,47 @@ func TestRangeFallbackAndNoDigest(t *testing.T) {
 		}
 	}
 }
+func TestRangeRejectedFallsBackToVerifiedWhole(t *testing.T) {
+	for _, route := range []string{"direct", "auto"} {
+		t.Run(route, func(t *testing.T) {
+			data, target := fixture()
+			m := &Manager{Directory: t.TempDir()}
+			var whole atomic.Int32
+			c := simulated(data, target, func(r *http.Request) *http.Response {
+				if r.Header.Get("Range") != "" {
+					resp := response(416, nil)
+					resp.Header.Set("Content-Range", fmt.Sprintf("bytes */%d", target.Size))
+					return resp
+				}
+				whole.Add(1)
+				return nil
+			})
+			if e := m.run(t.Context(), Request{Target: target, Route: route, Workers: 4}, c); e != nil {
+				t.Fatal(e)
+			}
+			if s := verify(t, m, data); s.Workers != 1 || whole.Load() > 2 || s.Fallback != "single" {
+				t.Fatal("expected a verified single-stream fallback", s)
+			}
+		})
+	}
+}
+
+func TestRangeRejectionDoesNotHideChangedSize(t *testing.T) {
+	data, target := fixture()
+	c := simulated(data, target, func(r *http.Request) *http.Response {
+		if r.Header.Get("Range") == "" {
+			t.Error("conflicting length should stop download")
+		}
+		resp := response(416, nil)
+		resp.Header.Set("Content-Range", "bytes */1")
+		return resp
+	})
+	m := &Manager{Directory: t.TempDir()}
+	if e := m.transfer(t.Context(), c, target, "direct", 4); Code(e) != "response" || m.Status().Path != "" {
+		t.Fatal("invalid range response accepted", e)
+	}
+}
+
 func TestMismatchesNeverPublish(t *testing.T) {
 	for _, kind := range []string{"checksum", "mismatch-range", "html", "too-many", "short"} {
 		t.Run(kind, func(t *testing.T) {

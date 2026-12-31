@@ -86,6 +86,63 @@ test('pasted URLs are reduced to inert filenames and sources are ignored', () =>
   assert.ok(x.assets.every((a) => !a.href));
   assert.throws(() => P.pasted(''));
 });
+test('SHA256SUMS lines are local references, even in mixed lists', () => {
+  const value = 'ABCDEF01'.repeat(8);
+  const release = P.pasted([
+    '\ufeffapp windows-x64.exe',
+    value + '  app windows-x64.exe',
+    value + ' *app-macos-arm64.zip',
+    'SHA256 (tool-linux-x64.tar.gz) = ' + value,
+    value.toLowerCase() + '  ./app windows-x64.exe',
+    'app windows-x64.exe',
+    'https://example.org/path/app-macos-arm64.zip?ignored',
+    'example.txt',
+  ].join('\r\n'));
+  assert.equal(release.origin, 'pasted');
+  assert.deepEqual(release.assets.map(a => a.name),
+    ['app windows-x64.exe', 'app-macos-arm64.zip', 'tool-linux-x64.tar.gz', 'example.txt']);
+  assert.deepEqual(release.assets.map(a => a.digest), [...Array(3).fill(value.toLowerCase()), '']);
+  assert.ok(release.assets.every(a => !a.href));
+  assert.equal(P.recommend(release, {os:'windows',arch:'x64'}).lead.asset.digest, value.toLowerCase());
+});
+test('do not silently select one of two hashes or lose a malformed digest', () => {
+  assert.throws(() => P.pasted('a'.repeat(64) + '  a.exe\n' + 'b'.repeat(64) + ' *a.exe'), /conflict/);
+  for (const line of ['a'.repeat(63) + '  a.exe', 'a'.repeat(64) + '  ../a.exe',
+    'a'.repeat(64) + '  https://example.com/a.exe', 'SHA256 (a.exe) = bad'])
+    assert.throws(() => P.pasted(line), /checksum-list/);
+});
+test('platform-specific package extensions and compressed native binaries have usable candidates', () => {
+  for (const [name, os] of [
+    ['Tool-arm64.msixbundle', 'windows'], ['Tool-arm64.flatpak', 'linux'],
+    ['Tool-arm64.flatpakref', 'linux'], ['Tool-linux-arm64.gz', 'linux'],
+    ['Tool-freebsd-arm64', 'freebsd'],
+  ]) {
+    assert.equal(P.recommend(P.pasted(name), { os, arch: 'arm64' }).state, 'pick', name);
+  }
+  assert.equal(P.classify('Tool-windows-x64.flatpak').skip, 'ambiguous');
+  assert.equal(P.classify('Tool-windows-x64.exe.gz').skip, 'format');
+});
+test('repository lookup can show a prerelease only if no stable release exists', async (t) => {
+  const urls = [];
+  let result = [{tag_name:'v2-beta',prerelease:true,assets:[]}];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    urls.push(url);
+    assert.equal(options.credentials, 'omit');
+    assert.equal(options.redirect, 'error');
+    return url.endsWith('releases?per_page=1') ? Response.json(result) : new Response('',{status:404});
+  });
+  const r = await P.fetchRelease('https://github.com/org/app/releases');
+  assert.equal(r.tag, 'v2-beta');
+  assert.equal(r.prerelease, true);
+  const base = 'https://api.github.com/repos/org/app/releases';
+  assert.deepEqual(urls.splice(0),[base+'/latest',base+'?per_page=1']);
+  for (const s of ['/latest','/tag/missing'])
+    await assert.rejects(P.fetchRelease('org/app/releases'+s), /not-found/);
+  assert.deepEqual(urls.splice(0),[base+'/latest',base+'/tags/missing']);
+  for (result of [[],[{tag_name:'v2',prerelease:false,assets:[]}],
+    [{tag_name:'v2-beta',prerelease:true,draft:true,assets:[]}]])
+    await assert.rejects(P.fetchRelease('org/app'), /not-found/);
+});
 test('reject unrelated helpers, metadata and source bundles', () => {
   for (const file of [
     'app-x64-windows-symbols.zip',

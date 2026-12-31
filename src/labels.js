@@ -14,8 +14,8 @@
     macos:
       /(?:^|-)(?:apple-darwin|darwin|mac(?:osx?|os)?|osx|macintosh|dmg|pkg(?!-tar)|macintel)(?:-|$)/,
     windows:
-      /(?:^|-)(?:windows(?:32|64)?|win(?:32|64)?|winnt|mingw(?:32|64)?|w64|msvc|msi|msix|appx|exe)(?:-|$)/,
-    linux: /(?:^|-)(?:linux(?:32|64)?|ubuntu\d*|debian\d*|fedora\d*|appimage|deb|rpm)(?:-|$)/,
+      /(?:^|-)(?:windows(?:32|64)?|win(?:32|64)?|winnt|mingw(?:32|64)?|w64|msvc|msi|msix|msixbundle|appx|exe)(?:-|$)/,
+    linux: /(?:^|-)(?:linux(?:32|64)?|ubuntu\d*|debian\d*|fedora\d*|appimage|deb|rpm|flatpak(?:ref)?)(?:-|$)/,
     freebsd: /(?:^|-)freebsd(?:-|$)/,
   };
   function normalize(name) {

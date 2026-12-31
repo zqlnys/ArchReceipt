@@ -20,6 +20,8 @@ import (
 	"unicode/utf8"
 )
 
+const Version = "0.2.0-beta.2"
+
 type fault string
 
 func (f fault) Error() string { return string(f) }
@@ -47,6 +49,7 @@ type Settings struct {
 	IP    string `json:"ip"`
 }
 type Asset struct {
+	ID     int64  `json:"id,omitempty"`
 	Name   string `json:"name"`
 	Size   int64  `json:"size"`
 	Digest string `json:"digest"`
@@ -127,6 +130,7 @@ func proxyAddress(s string) (*url.URL, error) {
 type connection struct {
 	transport http.RoundTripper
 	settings  Settings
+	fallback  officialFallback
 }
 
 func connect(s Settings) (*connection, error) {
@@ -158,7 +162,7 @@ func connect(s Settings) (*connection, error) {
 			return d.DialContext(ctx, network, addr)
 		}
 	}
-	return &connection{t, s}, nil
+	return &connection{transport: t, settings: s}, nil
 }
 func (c *connection) close() {
 	if t, ok := c.transport.(interface{ CloseIdleConnections() }); ok {
@@ -170,7 +174,7 @@ func allowed(u *url.URL, route string) bool {
 		return false
 	}
 	h := strings.ToLower(u.Hostname())
-	if route == "api" {
+	if route == "api" || route == "asset-api" {
 		return h == "api.github.com"
 	}
 	return routes[route] != "" && ((h != "api.github.com" && githubHosts[h]) || h == routes[route])
@@ -180,14 +184,18 @@ func (c *connection) get(ctx context.Context, link, route, span string) (*http.R
 	if err != nil || !allowed(req.URL, route) {
 		return nil, fault("address")
 	}
+	redirectRoute := route
+	if route == "asset-api" {
+		redirectRoute = "direct"
+	}
 	client := &http.Client{Transport: c.transport, CheckRedirect: func(next *http.Request, via []*http.Request) error {
-		if len(via) > 5 || route == "api" || !allowed(next.URL, route) {
+		if len(via) > 5 || route == "api" || !allowed(next.URL, redirectRoute) {
 			return fault("redirect")
 		}
 		next.Header.Del("Referer")
 		return nil
 	}}
-	req.Header.Set("User-Agent", "ArchReceipt/0.2.0")
+	req.Header.Set("User-Agent", "ArchReceipt/"+Version)
 	req.Header.Set("Accept-Encoding", "identity")
 	if route == "api" {
 		req.Header.Set("Accept", "application/vnd.github+json")
@@ -199,36 +207,57 @@ func (c *connection) get(ctx context.Context, link, route, span string) (*http.R
 	}
 	return client.Do(req)
 }
-func (c *connection) release(ctx context.Context, repo, tag string) (Release, error) {
-	var r Release
-	if !validRepoTag(repo, tag) {
-		return r, fault("address")
-	}
-	link := "https://api.github.com/repos/" + repo + "/releases/"
-	if tag == "" {
-		link += "latest"
-	} else {
-		link += "tags/" + url.PathEscape(tag)
-	}
-	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
-	defer cancel()
+func (c *connection) readJSON(ctx context.Context, link string, result any) error {
 	resp, e := c.get(ctx, link, "api", "")
 	if e != nil {
-		return r, e
+		return e
 	}
 	defer resp.Body.Close()
 	switch resp.StatusCode {
 	case 200:
 	case 404:
-		return r, fault("not-found")
+		return fault("not-found")
 	case 403, 429:
-		return r, fault("rate")
+		return fault("rate")
 	default:
-		return r, fault("network")
+		return fault("network")
 	}
 	const limit = 5 << 20
 	data, e := io.ReadAll(io.LimitReader(resp.Body, limit+1))
-	if e != nil || len(data) > limit || json.Unmarshal(data, &r) != nil || r.Draft || r.Tag == "" || !validRepoTag(repo, r.Tag) || tag != "" && r.Tag != tag || r.Assets == nil || len(r.Assets) > 1000 {
+	if e != nil || len(data) > limit || json.Unmarshal(data, result) != nil {
+		return fault("metadata")
+	}
+	return nil
+}
+
+func (c *connection) release(ctx context.Context, repo, tag string, allowPreview bool) (Release, error) {
+	var r Release
+	if !validRepoTag(repo, tag) {
+		return r, fault("address")
+	}
+	base := "https://api.github.com/repos/" + repo + "/releases"
+	link := base + "/latest"
+	if tag != "" {
+		link = base + "/tags/" + url.PathEscape(tag)
+	}
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	err := c.readJSON(ctx, link, &r)
+	if err != nil {
+		// Only repository lookups can opt into a preview. Transfers always use an exact tag.
+		if !allowPreview || tag != "" || !errors.Is(err, fault("not-found")) {
+			return Release{}, err
+		}
+		var list []Release
+		if e := c.readJSON(ctx, base+"?per_page=1", &list); e != nil {
+			return Release{}, e
+		}
+		if len(list) != 1 || !list[0].Prerelease || list[0].Draft {
+			return Release{}, err
+		}
+		r = list[0]
+	}
+	if r.Draft || r.Tag == "" || !validRepoTag(repo, r.Tag) || tag != "" && r.Tag != tag || r.Assets == nil || len(r.Assets) > 1000 {
 		return Release{}, fault("metadata")
 	}
 	out := r.Assets[:0]
@@ -245,19 +274,19 @@ func (c *connection) release(ctx context.Context, repo, tag string) (Release, er
 	r.Assets = out
 	return r, nil
 }
-func Lookup(ctx context.Context, s Settings, repo, tag string) (Release, error) {
+func Lookup(ctx context.Context, s Settings, repo, tag string, allowPreview bool) (Release, error) {
 	c, e := connect(s)
 	if e != nil {
 		return Release{}, e
 	}
 	defer c.close()
-	return c.release(ctx, repo, tag)
+	return c.release(ctx, repo, tag, allowPreview)
 }
 func (c *connection) resolve(ctx context.Context, t Target) (Target, error) {
 	if !validSegment(t.Name) || t.Tag == "" || !validRepoTag(t.Repo, t.Tag) {
 		return t, fault("address")
 	}
-	r, e := c.release(ctx, t.Repo, t.Tag)
+	r, e := c.release(ctx, t.Repo, t.Tag, false)
 	if e != nil {
 		return t, e
 	}
@@ -289,6 +318,13 @@ func (t Target) link(route string) string {
 }
 func validSpan(r *http.Response, start, end, total int64) bool {
 	return r.StatusCode == http.StatusPartialContent && r.Header.Get("Content-Range") == fmt.Sprintf("bytes %d-%d/%d", start, end, total) && (r.ContentLength < 0 || r.ContentLength == end-start+1) && identity(r)
+}
+
+// A rejected range can be retried as a full GET unless the server contradicts the pinned size.
+func rangeRejected(r *http.Response, total int64) bool {
+	value := r.Header.Get("Content-Range")
+	return r.StatusCode == http.StatusRequestedRangeNotSatisfiable &&
+		(value == "" || value == fmt.Sprintf("bytes */%d", total))
 }
 func identity(r *http.Response) bool {
 	v := r.Header.Get("Content-Encoding")

@@ -1,6 +1,6 @@
 {
   "name": "archreceipt",
-  "version": "0.2.0",
+  "version": "0.2.0-beta.2",
   "description": "Match release asset names against the native code inside ZIPs, TARs, APKs and IPAs.",
   "private": true,
   "bin": {
@@ -17,6 +17,7 @@
     "test:desktop:ui": "npm run build:desktop && node tests/desktop.cjs",
     "test:desktop": "go test ./...",
     "test:live": "node tests/live-download.cjs",
+    "test:release": "node tests/release.cjs",
     "survey": "node scripts/survey.cjs",
     "examples": "node examples/generate.cjs"
   },

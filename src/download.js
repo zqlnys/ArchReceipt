@@ -4,7 +4,7 @@
   function parseLink(value, picker) {
     const raw = String(value).trim(),
       m = raw.match(
-        /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\/download\/([^/?#]+)\/([^/?#]+)(?:[?#].*)?$/i
+        /^https:\/\/github\.com\/([^/?#]+\/[^/?#]+)\/releases\/(?:download\/([^/?#]+(?:\/[^/?#]+)*)|latest\/download)\/([^/?#]+)(?:[?#].*)?$/i
       );
     if (!m) return { ...picker.parseRepo(raw), name: '' };
     let name = '';
@@ -13,9 +13,9 @@
     } catch {
       throw new Error('address');
     }
-    if (!name || name === '.' || name === '..' || /[\\/\0-\x1f\x7f]/.test(name))
-      throw new Error('address');
-    return { ...picker.parseRepo(m[1] + '/releases/tag/' + m[2]), name };
+    if (!picker.validSegment(name)) throw new Error('address');
+    const project = picker.parseRepo(m[1] + (m[2] ? '/releases/tag/' + m[2] : ''));
+    return { ...project, name };
   }
   if (typeof module === 'object' && module.exports) {
     module.exports = { parseLink };
@@ -68,7 +68,10 @@
         '无法连接。检查发布链接、代理和 hosts，或重新打开桌面程序。',
         'Connection failed. Check your link, proxy, hosts or desktop app.',
       ],
-      'not-found': ['找不到公开发布版。', 'Public release not found.'],
+      'not-found': [
+        '无法公开访问此版本。请检查版本号和仓库可见性。',
+        'Release unavailable publicly. Check the tag and repository visibility.',
+      ],
       address: ['请粘贴公开 GitHub 发布页或附件链接。', 'Paste a public GitHub release or asset URL.'],
       metadata: ['发布清单格式无效。', 'Invalid release metadata.'],
       rate: ['GitHub 暂时限制请求，请稍后再试。', 'GitHub rate limit reached. Try later.'],
@@ -161,16 +164,19 @@
       return {};
     }
     async function read(input, signal) {
-      const { repo, tag, name } = parseLink(input, P);
+      const info = parseLink(input, P);
+      const { repo, tag, name } = info;
       let data;
       try {
-        data = await post('read', { target: { repo, tag }, settings: settings() }, signal);
+        data = await post('read', {
+          target: { repo, tag }, settings: settings(), allowPreview: P.allowPreview(input, info),
+        }, signal);
       } catch (e) {
         if (!signal?.aborted) notice(message(e.message), true);
         throw e;
       }
       const result = P.makeRelease(repo, data.tag_name, data.assets);
-      if (name && !result.assets.some((a) => a.name === name)) throw new Error('metadata');
+      if (name && !result.assets.some((a) => a.name === name)) throw new Error('changed');
       return { ...result, prerelease: !!data.prerelease, requested: name };
     }
     const asset = () =>
@@ -253,6 +259,10 @@
             'Load a public repository or paste a release asset link. Examples stay offline.'
           )
         );
+      else if (!a && release.prerelease)
+        notes.push(
+          tr('这是预发布版。请核对版本号并手动选择附件。', 'Pre-release. Check the tag and select an asset manually.')
+        );
       else if (!a)
         notes.push(
           tr(
@@ -297,7 +307,7 @@
       selection = s;
       if (!same || prev?.state !== s?.state || prev?.lead?.asset !== s?.lead?.asset) {
         current =
-          r?.requested ||
+          (!same && r?.requested) ||
           (r?.origin === 'live' && s?.state === 'pick' && !r.prerelease ? s.lead.asset.name : '');
         if (!same) $('allowMirrors').checked = false;
         if (r || ready) resetProbe();
@@ -319,6 +329,14 @@
       if (job) paint(job);
     }
     function focus() {
+      // The button on the recommendation must point to the file shown on that card.
+      const lead = selection?.lead?.asset;
+      if (lead && selection.state === 'pick' && !release.prerelease &&
+          !running() && !pending && !probeBusy && current !== lead.name) {
+        current = $('selectedAsset').value = lead.name;
+        resetProbe();
+        buttons();
+      }
       $('transfer').scrollIntoView({ block: 'start' });
       $('selectedAsset').focus({ preventScroll: true });
     }
@@ -563,7 +581,7 @@
           ? tr('SHA-256 校验一致', 'SHA-256 matched')
           : tr('已下载，官方未提供摘要', 'Saved without official hash'),
       };
-      const stats = [phases[s.state], routeName(s.route), size(s.received) + ' / ' + size(s.size)];
+      const stats = [phases[s.state], s.viaAPI ? 'GitHub API' : routeName(s.route), size(s.received) + ' / ' + size(s.size)];
       if (s.workers) stats.push(s.workers + tr(' 路', ' connections'));
       if (s.state === 'downloading') {
         stats.push(size(Math.round(rate)) + '/s');

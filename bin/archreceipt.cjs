@@ -3,7 +3,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const api = require('../src/core.js');
-const help = `ArchReceipt 0.2.0
+const help = `ArchReceipt ${require('../package.json').version}
   archreceipt [--expect linux-arm64,macos-x64] [--json|--markdown] FILE...
   archreceipt --target windows-x64 App.exe
 

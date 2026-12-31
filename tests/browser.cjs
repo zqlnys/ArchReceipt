@@ -38,6 +38,10 @@ async function shot(page, file) {
       page.setDefaultTimeout(5500);
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('console', (m) => {
+        if (
+          m.location().url === 'https://api.github.com/repos/demo/preview/releases/latest' &&
+          m.text().includes('404')
+        ) return; // Intentional missing stable release below.
         if (m.type() === 'error') errors.push(m.text().slice(0, 130));
       });
       page.on('request', (req) => {
@@ -100,9 +104,50 @@ async function shot(page, file) {
       assert.equal(report.example, true);
       assert.deepEqual(report.missing, ['windows-arm64']);
       assert.match(await download(page, '#markdown'), /wrong-cpu/);
+      await page.uncheck('#matrix [value="windows-arm64"]');
       await page.click('#clear');
       assert.equal(await page.isHidden('#output'), true);
       await page.click('#chooseTab');
+      // A checksum file is a local reference, never a network source.
+      const name = 'demo-linux-x64';
+      const bytes = Buffer.from(require('../src/fixtures.js').elf());
+      const sum = require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+      const list = (text) => page.setInputFiles('#listFile', {
+        name: 'SHA256SUMS.txt', mimeType: 'text/plain', buffer: Buffer.from(text),
+      });
+      await page.selectOption('#os', 'linux');
+      await page.selectOption('#arch', 'x64');
+      await list(sum + '  ' + name + '\r\n');
+      await page.waitForFunction((n) => document.querySelector('#winningName')?.textContent === n, name);
+      await checkWidth(page, 'Checksum import');
+      assert.equal(await page.locator('#result a').count(), 0);
+      assert(await page.isHidden('#authorTools'));
+      await page.click('#result [data-audit]');
+      assert.match(await page.textContent('#reference'), /本地清单/);
+      for (const changed of [false, true]) {
+        const buffer = Buffer.from(bytes);
+        if (changed) buffer[buffer.length - 1] ^= 1;
+        await page.setInputFiles('#files', { name, mimeType: 'application/octet-stream', buffer });
+        const verdict = changed ? 'mismatch' : 'match';
+        await page.waitForSelector('.hash.' + verdict);
+        const audit = JSON.parse(await download(page, '#json'));
+        assert.equal(audit.ok, !changed, JSON.stringify(audit));
+        assert.equal(audit.records[0].reference.source, 'pasted');
+        assert.equal(audit.records[0].digestCheck, verdict);
+        assert.equal(audit.records[0].status, verdict);
+        if (changed) assert.deepEqual(audit.records[0].covered, []);
+        await checkWidth(page, 'Local checksum comparison');
+      }
+      await page.click('#clear');
+      await page.click('#chooseTab');
+      await list(sum + '  ' + name + '\n' + 'b'.repeat(64) + ' *' + name);
+      await page.waitForSelector('#status:visible:has-text("多个 SHA-256")');
+      assert.match(await page.textContent('#status'), /多个 SHA-256/);
+      assert.equal(await page.locator('#winningName').count(), 0);
+      await list(Buffer.alloc(1000001));
+      await page.waitForFunction(() => document.querySelector('#status').textContent.includes('1 MB'));
+      await page.selectOption('#os', 'windows');
+      await page.selectOption('#arch', 'x64');
       await page.fill('#paste', '<img src=x onerror=bad>-windows-x64.exe');
       await page.click('#useList');
       assert.equal(await page.locator('#result img').count(), 0);
@@ -147,6 +192,21 @@ async function shot(page, file) {
           await page.waitForSelector('.hash.' + state);
         }
         await page.click('#chooseTab');
+        const base = 'https://api.github.com/repos/demo/preview/releases';
+        const headers = { 'Access-Control-Allow-Origin': '*' };
+        await page.route(base + '**', (route) => {
+          if (route.request().url() === base + '/latest')
+            return route.fulfill({ status: 404, headers, json: {} });
+          return route.fulfill({ headers, json: [{
+            tag_name: 'v1-beta', prerelease: true, assets: [{ name: 'test-win-x64.exe', size: 32 }],
+          }] });
+        });
+        await page.fill('#repo', 'demo/preview');
+        await page.click('#loadRepo');
+        await page.waitForFunction(() => document.querySelector('#result').textContent.includes('v1-beta'));
+        assert.match(await page.textContent('#result'), /预发布/);
+        assert.equal(await page.locator('#result a[href*="/download/"]').count(), 0);
+        assert.deepEqual(external.splice(0), [base + '/latest', base + '?per_page=1']);
         await page.fill('#repo', 'https://untrusted.example/user/project');
         await page.click('#loadRepo');
         await page.waitForSelector('#status');

@@ -93,7 +93,14 @@ func (c *connection) sample(ctx context.Context, t Target, route string) (p Prob
 	defer cancel()
 	n := min(int64(sampleSize), t.Size)
 	start := time.Now()
-	r, e := c.get(ctx, t.link(route), route, "bytes=0-"+strconv.FormatInt(n-1, 10))
+	r, e := c.getAsset(ctx, t, route, "bytes=0-"+strconv.FormatInt(n-1, 10))
+	if e == nil && rangeRejected(r, t.Size) {
+		r.Body.Close()
+		r, e = c.getAsset(ctx, t, route, "")
+	}
+	if route == "direct" && c.fallback.active.Load() {
+		p.Host = "api.github.com"
+	}
 	p.Latency = max(1, time.Since(start).Milliseconds())
 	if e != nil {
 		p.Error = Code(e)
@@ -141,6 +148,9 @@ func (c *connection) benchmark(ctx context.Context, t Target, mirrors, echo bool
 			}
 			p := c.sample(ctx, t, key)
 			p.Ping = <-ch
+			if p.Host != routes[key] {
+				p.Ping = -1
+			}
 			out[i] = p
 		}()
 	}
@@ -205,7 +215,7 @@ func (c *connection) diagnose(ctx context.Context, mirrors bool) []Check {
 			ch := make(chan float64, 1)
 			go func() { ch <- pingHost(ctx, h, c.settings) }()
 			r, _ := http.NewRequestWithContext(ctx, http.MethodHead, "https://"+h+"/", nil)
-			r.Header.Set("User-Agent", "ArchReceipt/0.2.0")
+			r.Header.Set("User-Agent", "ArchReceipt/"+Version)
 			start := time.Now()
 			response, e := client.Do(r)
 			row := Check{Host: h}

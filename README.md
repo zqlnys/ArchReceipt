@@ -21,7 +21,8 @@ go build -trimpath -o ArchReceipt .
 ./ArchReceipt --no-open --dir ./downloads
 ```
 
-- Test GitHub connectivity before choosing an asset. The desktop picker accepts a public repository, a release page or an exact GitHub asset link. It rechecks the name, size and optional SHA-256 against the official release before starting.
+- Test GitHub connectivity before choosing an asset. The desktop picker accepts a public repository, a release page or a GitHub asset link, including `/releases/latest/download/FILE`. It pins the selected tag and rechecks the name, size and optional SHA-256 before starting.
+- If the GitHub download host fails to connect, the desktop app can retry through the [official asset endpoint](https://docs.github.com/en/rest/releases/assets#get-a-release-asset) for files with a verified release record, asset ID and SHA-256. This uses the same network settings. The final status shows **GitHub API**. No account token or third-party service is required. GitHub rate limits apply.
 - Download directly by default. Opting into external mirrors discloses the public asset URL to ghproxy.net and gh-proxy.com. Compare ICMP when available, HTTPS response time and a sample of up to 256 KiB per route. Automatic selection uses the sample rate. Network conditions can change.
 - Use up to eight parallel connections on range-capable servers. Pause and reselect the same asset to reuse complete parts. Small assets or servers ignoring ranges use one stream. Without an official digest only single-stream GitHub downloads are enabled.
 - Completed files appear in `~/Downloads/ArchReceipt` with numbered names for collisions. Allow up to twice the file size for assembly, on a local volume supporting hard links. Maximum 64 GiB per nonempty file. A mismatched digest blocks publication and discards bad parts. A matching digest alone cannot establish publisher trust.
@@ -34,7 +35,15 @@ go build -trimpath -o ArchReceipt .
 1. Open `index.html` in a recent desktop browser. A LocalSend snapshot is ready, including its 23 attachments.
 2. Switch between a Windows x64 installer and a portable archive. Or try **Flow** to see why six APKs need both a processor and an edition.
 3. Click **Check files → Try 4 example archives**. Two labels disagree with the contents. Expand the rows for the exact path, format and CPU.
-4. For a real release, enter `owner/repo` or an HTTPS GitHub release URL and click **Find**. Only use public repositories. Use **Paste file list** for a completely offline session.
+4. Enter `owner/repo` or a public GitHub release URL and click **Find**. If GitHub reports no stable release, a repository lookup can show a marked pre-release. Explicit tags and `/releases/latest` keep their original meaning. A pre-release requires a manual file choice.
+
+## Check a local checksum list
+
+For private or offline projects, choose **Use local list**. Paste filenames or import a UTF-8 text file up to 1 MB with up to 1,000 entries. GNU and BSD SHA-256 lines are supported. Use bare filenames without directories. Conflicting digests for the same filename stop the import.
+
+Select a target, click **Check download**, then open the downloaded file. The tool compares your list's SHA-256 and inspects the native headers separately. Verify the source of the list independently. Local lists stay on the device and cannot create download links.
+
+To verify all eleven artifacts against a complete ArchReceipt release manifest and inspect its eight native packages, run `node tests/release.cjs PATH_TO_RELEASE_FOLDER`. With no path the check uses `beta/` in the tagged Git checkout.
 
 To make the standalone HTML and unpacked Chrome/Edge extension, run `npm run build` using Node.js 22 or later. No runtime packages are required. Open `dist/ArchReceipt.html`, or load `dist/extension` as an unpacked extension in the browser's developer mode. The extension uses `activeTab` after a toolbar click to prefill the project and optional tag. No code runs on GitHub pages.
 

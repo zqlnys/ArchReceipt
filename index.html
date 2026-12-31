@@ -125,7 +125,7 @@
                   <span class="num">01</span
                   ><span id="sourceHeading" data-en="GitHub repository">GitHub 仓库</span>
                 </h2>
-                <button class="text" id="sourceMode" data-en="Paste file list">粘贴文件名</button>
+                <button class="text" id="sourceMode" data-en="Use local list">使用本地清单</button>
               </div>
               <form id="sourceForm">
                 <div class="row inputRow">
@@ -149,15 +149,15 @@
                     spellcheck="false"
                     maxlength="1000000"
                     placeholder="demo-windows-x64.exe&#10;demo-mac-arm64.zip"
-                  ></textarea
-                  ><button
-                    class="primary"
-                    id="useList"
-                    type="button"
-                    data-en="Filter one filename per line"
-                  >
-                    按每行一个文件名筛选
-                  </button>
+                  ></textarea>
+                  <div class="row listActions">
+                    <button type="button" class="primary" id="useList" data-en="Filter list">筛选清单</button>
+                    <input type="file" id="listFile" hidden />
+                    <button type="button" class="text" id="importList" data-en="Import file">导入文件</button>
+                  </div>
+                  <p class="muted" data-en="Paste one filename per line or import SHA256SUMS.txt (up to 1 MB). Files stay on this device.">
+                    每行一个文件名，也可导入 SHA256SUMS.txt（最大 1 MB）。仅在本机处理。
+                  </p>
                 </div>
               </form>
               <div id="quickNetwork" class="row">
@@ -434,7 +434,7 @@
         </p>
       </section>
       <footer>
-        <span>ArchReceipt&nbsp; 0.2.0</span
+        <span>ArchReceipt&nbsp; 0.2.0-beta.2</span
         ><span
           data-en="Reading a repository contacts api.github.com. Examples and local checks work offline."
           >读取仓库时会请求 api.github.com。示例和文件检查可离线使用。</span

@@ -23,6 +23,15 @@ test('desktop refuses external links and path traversal', () => {
     'https://github.com/a/b/releases/download/x/%2e%2e',
     'https://github.com/a/b/releases/download/../x',
     'https://github.com/a/b/releases/download/x/a%2Fb',
+    'https://github.com/a/b/releases/download/nightly/../v1/app.zip',
+    'https://github.com/a/b/releases/latest/download/%2Fapp.zip',
+    'https://github.com/a/b/releases/download/v1/bad%E2%80%AE.zip',
   ])
     assert.throws(() => parseLink(s, picker));
+});
+test('desktop accepts floating asset links and nested tag paths', () => {
+  assert.deepEqual(parseLink('https://github.com/a/b/releases/latest/download/app.zip?q=1#x', picker),
+    { repo: 'a/b', tag: '', name: 'app.zip' });
+  assert.deepEqual(parseLink('https://github.com/a/b/releases/download/nightly/v2/app%20x64.zip', picker),
+    { repo: 'a/b', tag: 'nightly/v2', name: 'app x64.zip' });
 });

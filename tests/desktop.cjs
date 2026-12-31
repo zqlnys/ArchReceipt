@@ -50,10 +50,14 @@ const main = async () => {
           ];
         } else if (action === 'read') {
           assert.equal(body.settings.proxy, 'socks5://127.0.0.1:7890');
+          const preview = body.target.repo === 'acme/preview';
+          assert.equal(body.allowPreview, preview);
           json = {
-            tag_name: 'v1',
+            tag_name: preview ? 'v2-beta' : 'v1',
+            prerelease: preview,
             assets: [
               { name, size: 10101010, digest },
+              { name: 'sample-windows-arm64.exe', size: 10101010, digest },
               { name: 'unsigned.zip', size: 80000 },
             ],
           };
@@ -112,6 +116,7 @@ const main = async () => {
               ...s,
               received: s.size,
               state: 'done',
+              viaAPI: true,
               digest,
               verified: true,
               path: 'Downloads/ArchReceipt/' + name,
@@ -163,6 +168,7 @@ const main = async () => {
       await page.click('#startDownload');
       await page.waitForSelector('#openDownload:visible');
       assert.match(await page.textContent('#jobStats'), /复用/);
+      assert.match(await page.textContent('#jobStats'), /GitHub API/);
       assert.equal(await page.textContent('#jobHash'), digest);
       if (process.env.SHOTS)
         await page.screenshot({
@@ -172,6 +178,21 @@ const main = async () => {
       await page.selectOption('#selectedAsset', 'unsigned.zip');
       assert(await page.isDisabled('#allowMirrors'));
       assert.equal(await page.inputValue('#workers'), '1');
+      await page.click('#toTransfer');
+      assert.equal(await page.inputValue('#selectedAsset'), name);
+      await page.selectOption('#arch', 'arm64');
+      assert.equal(await page.inputValue('#selectedAsset'), 'sample-windows-arm64.exe');
+      await page.fill('#repo', 'https://github.com/acme/test/releases/latest/download/' + name);
+      await page.click('#loadRepo');
+      await page.waitForFunction((n) => document.querySelector('#selectedAsset').value === n, name);
+      await page.fill('#repo', 'acme/preview');
+      await page.click('#loadRepo');
+      await page.waitForFunction(() => document.querySelector('#result').textContent.includes('v2-beta'));
+      assert.equal(await page.inputValue('#selectedAsset'), '');
+      assert(await page.isDisabled('#startDownload'));
+      assert.match(await page.textContent('#selectionNote'), /预发布/);
+      await page.selectOption('#selectedAsset', 'sample-windows-arm64.exe');
+      assert(await page.isEnabled('#startDownload'));
       await page.click('#networkJump');
       await page.fill('#hostIP', '140.82.112.4');
       await page.click('#previewWrite');

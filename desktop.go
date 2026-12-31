@@ -63,8 +63,9 @@ type server struct {
 }
 type input struct {
 	engine.Request
-	Hosts engine.HostsRequest `json:"hosts"`
-	ID    uint64              `json:"id"`
+	AllowPreview bool                `json:"allowPreview"`
+	Hosts        engine.HostsRequest `json:"hosts"`
+	ID           uint64              `json:"id"`
 }
 
 func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -109,7 +110,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	switch r.URL.Path {
 	case "/api/read":
-		result, err = engine.Lookup(ctx, q.Settings, q.Target.Repo, q.Target.Tag)
+		result, err = engine.Lookup(ctx, q.Settings, q.Target.Repo, q.Target.Tag, q.AllowPreview)
 	case "/api/diagnose":
 		result, err = engine.Diagnose(ctx, q.Settings, q.Mirrors)
 	case "/api/probe":
@@ -190,7 +191,7 @@ func main() {
 		return
 	}
 	if *version {
-		fmt.Println("ArchReceipt 0.2.0")
+		fmt.Println("ArchReceipt", engine.Version)
 		return
 	}
 	if *dir == "" {
@@ -213,7 +214,7 @@ func main() {
 	}
 	app := &server{ln.Addr().String(), rand.Text(), page(), &engine.Manager{Directory: folder}, make(chan struct{}, 1)}
 	url := "http://" + app.host + "/#session=" + app.secret
-	fmt.Println("ArchReceipt 0.2.0 · Keep this window open. Press Ctrl+C to stop.\nDownloads →", folder, "\nPrivate local link (do not share)\n"+url)
+	fmt.Println("ArchReceipt", engine.Version, "· Keep this window open. Press Ctrl+C to stop.\nDownloads →", folder, "\nPrivate local link (do not share)\n"+url)
 	srv := &http.Server{Handler: app, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 2 * time.Minute, IdleTimeout: 45 * time.Second, MaxHeaderBytes: 16 << 10}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()

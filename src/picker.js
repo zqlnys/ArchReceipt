@@ -70,9 +70,12 @@
       omitted: assets.length - list.length,
     };
   }
-  async function fetchRelease(input, signal) {
-    const info = parseRepo(input);
-    const res = await fetch(apiUrl(info), {
+  // Explicit tags, /latest and exact asset URLs must never drift to another release.
+  function allowPreview(input, info) {
+    return !info.tag && !info.name && !/\/releases\/latest\/?(?:[?#]|$)/i.test(String(input).trim());
+  }
+  async function readJSON(url, signal) {
+    const res = await fetch(url, {
       method: 'GET',
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
@@ -85,31 +88,67 @@
         res.status === 404 ? 'not-found' : [403, 429].includes(res.status) ? 'rate' : 'network'
       );
     if (Number(res.headers.get('content-length')) > 5 * 1024 * 1024) throw new Error('metadata');
-    const data = await res.json();
+    const body = await res.text();
+    if (body.length > 5 * 1024 * 1024) throw new Error('metadata');
+    try {
+      return JSON.parse(body);
+    } catch {
+      throw new Error('metadata');
+    }
+  }
+  async function fetchRelease(input, signal) {
+    const info = parseRepo(input);
+    let data;
+    try {
+      data = await readJSON(apiUrl(info), signal);
+    } catch (err) {
+      if (err.message !== 'not-found' || !allowPreview(input, info) || signal?.aborted) throw err;
+      const list = await readJSON(
+        'https://api.github.com/repos/' + info.repo + '/releases?per_page=1',
+        signal
+      );
+      if (!Array.isArray(list) || list.length !== 1 || list[0]?.prerelease !== true || list[0].draft)
+        throw err;
+      data = list[0];
+    }
     if (!data || data.draft || (info.tag && data.tag_name !== info.tag)) throw new Error('metadata');
     return { ...makeRelease(info.repo, data.tag_name, data.assets), prerelease: !!data.prerelease };
   }
   function pasted(text) {
     if (!text || text.length > 1000000) throw new Error('list');
-    const list = [];
+    const files = new Map();
+    let count = 0;
     for (const line of text.split(/\r?\n/)) {
       let name = line.trim();
-      if (!name || /^source code \((zip|tar\.gz)\)$/i.test(name)) continue;
-      if (/^https:\/\//i.test(name)) {
+      if (!name || name.startsWith('# ') || /^source code \((zip|tar\.gz)\)$/i.test(name)) continue;
+      // sha256sum (text or binary) and BSD shasum. Local digests never grant download rights.
+      const gnu = name.match(/^([a-f0-9]{64})[ \t]+\*?(.+)$/i);
+      const bsd = name.match(/^SHA256\s*\((.+)\)\s*=\s*([a-f0-9]{64})$/i);
+      const digest = (gnu?.[1] || bsd?.[2] || '').toLowerCase();
+      if (digest) {
+        name = (gnu?.[2] || bsd[1]).replace(/^\.\//, '');
+        if (!validSegment(name) || name.trim() !== name) throw new Error('checksum-list');
+      } else if (/^(?:[a-f0-9]{32,}(?:\s|$)|SHA256\s*\()/i.test(name)) {
+        throw new Error('checksum-list');
+      } else if (/^https:\/\//i.test(name)) {
         try {
           name = decodeURIComponent(new URL(name).pathname.split('/').pop());
         } catch {
           continue;
         }
       }
-      if (validSegment(name)) list.push(name);
+      if (!validSegment(name)) continue;
+      if (++count > 1000) throw new Error('list');
+      const previous = files.get(name);
+      if (previous && digest && previous !== digest) throw new Error('checksum-conflict');
+      files.set(name, digest || previous || '');
     }
-    if (!list.length || list.length > 1000) throw new Error('list');
+    if (!files.size) throw new Error('list');
     return {
       repo: '',
       tag: '',
       origin: 'pasted',
-      assets: labels.uniq(list).map((name) => ({ name, size: 0, digest: '', href: '' })),
+      assets: Array.from(files, ([name, digest]) => ({ name, size: 0, digest, href: '' })),
     };
   }
   function classify(name) {
@@ -126,9 +165,13 @@
       )
     )
       kind = suffix;
-    else if (/^(?:zip|7z|tgz|tar|tar\.(?:gz|xz|bz2|zst))$/.test(suffix)) kind = 'archive';
     else if (
-      (hint.os === 'linux' || hint.os === 'macos') &&
+      /^(?:zip|7z|tgz|tar|tar\.(?:gz|xz|bz2|zst))$/.test(suffix) ||
+      (suffix === 'gz' && ['linux', 'macos', 'freebsd'].includes(hint.os) &&
+        /-(?:x64|x86|arm64|arm|riscv64|linux|freebsd|darwin|macos|bin|elf)-gz$/.test(norm))
+    ) kind = 'archive';
+    else if (
+      ['linux', 'macos', 'freebsd'].includes(hint.os) &&
       (!suffix || /^(?:bin|run|elf|x64|amd64|arm64|aarch64|linux|macos)$/.test(suffix))
     )
       kind = 'binary';
@@ -217,5 +260,5 @@
           : 'pick';
     return { rows, candidates, state, lead, tie, excluded: rows.length - candidates.length };
   }
-  return { parseRepo, apiUrl, makeRelease, fetchRelease, pasted, classify, rank, recommend };
+  return { parseRepo, validSegment, allowPreview, apiUrl, makeRelease, fetchRelease, pasted, classify, rank, recommend };
 });

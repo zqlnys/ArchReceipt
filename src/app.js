@@ -208,7 +208,7 @@
     $('repo').parentNode.hidden = pasteMode;
     $('sourceMode').textContent = pasteMode
       ? tr('输入仓库', 'Use repository')
-      : tr('粘贴文件名', 'Paste file list');
+      : tr('使用本地清单', 'Use local list');
     $('sourceHeading').textContent = pasteMode
       ? tr('本地文件清单', 'Local file list')
       : tr('GitHub 仓库', 'GitHub repository');
@@ -216,14 +216,16 @@
   function status(code = '') {
     errorCode = code;
     const messages = {
-      loading: tr('正在读取 GitHub 公开发布页…', 'Reading public release data…'),
+      loading: pasteMode
+        ? tr('正在读取本地清单…', 'Reading local list…')
+        : tr('正在读取 GitHub 公开发布页…', 'Reading public release data…'),
       address: tr(
         '请输入 owner/repo 或 github.com 的仓库、发布页链接。',
         'Enter owner/repo or a github.com repository or release URL.'
       ),
       'not-found': tr(
-        '没找到公开发布版。请检查仓库名或使用具体版本链接。',
-        'No public release found. Check the name or paste a tagged URL.'
+        '未找到公开版本。请检查仓库名和版本号。私有仓库可改用本地清单。',
+        'No public release found. Check the repository and tag. For private projects, use a local list.'
       ),
       rate: tr(
         'GitHub 暂时限制请求，可改为粘贴文件名。',
@@ -233,6 +235,19 @@
         '请每行提供一个有效文件名，最多 1,000 行。',
         'Use one valid filename per line, up to 1,000.'
       ),
+      'checksum-list': tr(
+        '请检查 SHA-256 清单格式。每行填写 64 位十六进制摘要和一个不含目录的文件名。',
+        'Check the SHA-256 list. Use a 64-digit hex digest and a filename without directories.'
+      ),
+      'checksum-conflict': tr(
+        '同一个文件名对应多个 SHA-256。请核对清单后重试。',
+        'The same filename has conflicting SHA-256 values. Check the list and retry.'
+      ),
+      'list-file': tr(
+        '请导入不超过 1 MB 的 UTF-8 文本清单。',
+        'Choose a UTF-8 text list up to 1 MB.'
+      ),
+      timeout: tr('读取超时，请稍后重试。', 'Release lookup timed out. Try again later.'),
       metadata: tr(
         '发布页数据不完整或太大，请粘贴文件清单。',
         'Release data is incomplete or too large. Paste filenames.'
@@ -244,7 +259,8 @@
     };
     $('status').hidden = !code;
     $('status').textContent = messages[code] || downloader?.message(code) || messages.network;
-    $('loadRepo').disabled = $('makeTable').disabled = code === 'loading';
+    $('loadRepo').disabled = $('makeTable').disabled = $('useList').disabled =
+      $('importList').disabled = code === 'loading';
     $('result').inert = $('all').inert = code === 'loading';
     if (downloader) $('transfer').inert = code === 'loading';
   }
@@ -276,15 +292,27 @@
     resetList();
     render();
   }
-  async function load(event) {
+  async function load(event, listFile) {
     event?.preventDefault();
     active?.abort();
     const seq = ++sequence;
     const controller = new AbortController();
     active = controller;
-    const timeout = setTimeout(() => controller.abort(), 14000);
+    const timeout = setTimeout(() => controller.abort(), 17000);
     try {
       status('loading');
+      if (listFile) {
+        if (!pasteMode || listFile.size > 1000000) throw new Error('list-file');
+        let contents;
+        try {
+          contents = new TextDecoder('utf-8', { fatal: true }).decode(await listFile.arrayBuffer());
+        } catch {
+          throw new Error('list-file');
+        }
+        if (seq !== sequence) return;
+        if (contents.includes('\0')) throw new Error('list-file');
+        $('paste').value = contents;
+      }
       const next = pasteMode
         ? P.pasted($('paste').value)
         : await (downloader?.read || P.fetchRelease)($('repo').value, controller.signal);
@@ -298,7 +326,7 @@
     } catch (e) {
       if (seq !== sequence) return;
       release = null;
-      status(e.message || 'network');
+      status(controller.signal.aborted ? 'timeout' : e.message || 'network');
       render();
     } finally {
       clearTimeout(timeout);
@@ -378,7 +406,9 @@
         '<div class="receipt"><div class="ticketBody"><div class="headline">' +
         tr('还没有可用的发布清单', 'No release loaded') +
         '</div><p class="rationale">' +
-        tr('检查地址，或切换至粘贴文件名。', 'Check the URL or paste filenames.') +
+        (pasteMode
+          ? tr('请检查文件名和校验清单。', 'Check the filenames and checksum list.')
+          : tr('检查地址，或切换至本地清单。', 'Check the URL or use a local list.')) +
         '</p></div></div>';
       $('all').hidden = true;
       selection = null;
@@ -520,6 +550,14 @@
       if (release.url)
         actions += link(release.url, tr('查看原发布页', 'View release') + icon('ext'), 'btn secondary');
     }
+    if (release.prerelease)
+      body += '<p class="muted">' +
+        tr('这是预发布版。下载前请核对版本说明。', 'This is a pre-release. Review the release notes before downloading.') +
+        '</p>';
+    if (release.origin === 'pasted' && lead?.asset.digest)
+      body += '<p class="muted">' +
+        tr('本地清单含 SHA-256。选定文件后可核对摘要。', 'Your local list includes SHA-256. Choose a file to compare its digest.') +
+        '</p>';
     if (release.omitted)
       body +=
         '<p class="muted">' +
@@ -558,7 +596,7 @@
     }
     $('result').innerHTML =
       '<article class="receipt"><div class="ticketTop"><div class="project">' +
-      esc(release.repo || tr('本地文件名', 'Local filenames')) +
+      esc(release.repo || tr('本地清单', 'Local list')) +
       '<small>' +
       esc([release.tag, n + tr(' 个附件', ' assets')].filter(Boolean).join(' · ')) +
       '</small></div><span class="badge">' +
@@ -714,11 +752,11 @@
       ],
       ambiguous: ['文件名包含冲突的平台或架构。', 'Conflicting tags in the filename.'],
       digest: [
-        '与所选发布附件的 SHA-256 不同。请勿把它当作该版本。',
-        'SHA-256 differs from the selected release asset. Do not treat this as the same file.',
+        'SHA-256 与对照值不同。请检查文件和摘要来源。',
+        'SHA-256 differs from the reference. Check the file and the digest source.',
       ],
       'hash-missing': [
-        '浏览器未能核对发布页的 SHA-256。',
+        '浏览器未能核对 SHA-256。',
         'SHA-256 verification unavailable in this browser.',
       ],
       read: ['文件读取失败，请重新选择。', 'Could not read this file. Select it again.'],
@@ -734,7 +772,7 @@
     }
     el.innerHTML =
       '<div class="refrow"><div><small>' +
-      esc(reference.project || tr('手动清单', 'Pasted list')) +
+      esc(reference.project || tr('本地清单', 'Local list')) +
       ' · ' +
       esc(reference.target || tr('按文件名', 'By name')) +
       '</small><div><code>' +
@@ -744,10 +782,9 @@
       tr('取消对照', 'Remove') +
       '</button></div><p>' +
       (reference.digest
-        ? tr(
-            '请选中下载好的文件，将同时对照发布附件的 SHA-256。',
-            'Choose your download to also compare its SHA-256.'
-          ) +
+        ? (reference.source === 'pasted'
+            ? tr('将与本地清单的 SHA-256 对照，请确认清单来源可信。', 'Comparing with your local SHA-256 list. Check that you trust its source.')
+            : tr('请选中下载好的文件，将同时对照发布附件的 SHA-256。', 'Choose your download to also compare its SHA-256.')) +
           '<br><code>' +
           esc(reference.digest) +
           '</code>'
@@ -765,6 +802,7 @@
     rows = [];
     reference = {
       name: row.asset.name,
+      source: release.origin,
       project: [release.repo, release.tag].filter(Boolean).join(' '),
       target,
       digest: row.asset.digest,
@@ -1040,6 +1078,12 @@
   $('detect').onclick = () => detect(false);
   $('sourceForm').onsubmit = load;
   $('useList').onclick = load;
+  $('importList').onclick = () => $('listFile').click();
+  $('listFile').onchange = () => {
+    const file = $('listFile').files[0];
+    $('listFile').value = '';
+    if (file && pasteMode) load(null, file);
+  };
   $('sourceMode').onclick = () => {
     pasteMode = !pasteMode;
     sequence++;
