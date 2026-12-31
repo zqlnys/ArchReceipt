@@ -1,0 +1,5094 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src blob:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'; object-src 'none'"
+    />
+    <meta name="color-scheme" content="light" />
+    <title>ArchReceipt · GitHub 下载助手</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231643e6'/%3E%3Cpath fill='white' d='M8 5h16v22l-4-3-4 3-4-3-4 3z'/%3E%3Cpath stroke='%231643e6' stroke-width='2.5' fill='none' d='m11 14 4 4 6-7'/%3E%3C/svg%3E"
+    />
+    <style>
+:root {
+  --blue: #1643e6;
+  --ink: #172439;
+  --muted: #58677f;
+  --line: #d9dee7;
+  --paper: #fff;
+  --bg: #f4f6fa;
+  --tint: #eaf0ff;
+  --green: #136449;
+  --amber: #8f5400;
+  --red: #a82922;
+  --mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.55 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+a {
+  color: var(--blue);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+a,
+button,
+input,
+select,
+summary,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #90aeff;
+  outline-offset: 3px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(32px, 3.3vw, 46px);
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  font-weight: 770;
+}
+h2 {
+  font-size: 17px;
+  font-weight: 670;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h3 {
+  font-size: 15px;
+}
+code {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+small {
+  font-size: 12px;
+}
+svg {
+  flex: none;
+  display: inline-block;
+}
+.i {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.accent,
+.text {
+  color: var(--blue);
+}
+[hidden] {
+  display: none !important;
+}
+.shell {
+  width: min(1104px, calc(100% - 72px));
+  margin: 0 auto;
+}
+.row,
+.bar,
+.brand,
+nav,
+.right,
+.local,
+button,
+.btn,
+.intro,
+.actions,
+.stamp,
+.eyebrow,
+.auditTools,
+.topline,
+.verdict,
+.refrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.row,
+.bar,
+.intro,
+.topline,
+.auditTools,
+.refrow {
+  justify-content: space-between;
+}
+button,
+.btn {
+  font-weight: 600;
+  justify-content: center;
+}
+header {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.bar {
+  height: 74px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 20px;
+}
+.brand {
+  font-size: 22px;
+  letter-spacing: -1px;
+  font-weight: 780;
+  gap: 9px;
+}
+.right {
+  justify-content: flex-end;
+  gap: 20px;
+}
+.local {
+  color: var(--muted);
+  font-size: 13px;
+  gap: 5px;
+}
+.local .i {
+  width: 16px;
+}
+#lang {
+  font: 600 13px var(--mono);
+  min-width: 38px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  height: 32px;
+}
+#lang:hover,
+.secondary:hover {
+  border-color: #abbce9;
+  background: #f1f5ff;
+}
+nav {
+  align-self: stretch;
+  gap: 28px;
+}
+nav button {
+  padding: 0 5px;
+  position: relative;
+  height: 100%;
+  font-size: 15px;
+  color: var(--muted);
+}
+nav button[aria-pressed='true'],
+nav button:hover {
+  color: var(--blue);
+}
+nav button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--blue);
+  border-radius: 4px 4px 0 0;
+}
+.intro {
+  margin: 40px 0 30px;
+  gap: 28px;
+}
+.intro p {
+  margin-top: 11px;
+  color: var(--muted);
+  font-size: 16px;
+}
+.illustration {
+  height: 94px;
+  width: 250px;
+  margin-right: 25px;
+}
+.workbench {
+  display: grid;
+  grid-template-columns: minmax(330px, 0.88fr) minmax(0, 1.12fr);
+  gap: 22px;
+}
+.card,
+.receipt {
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 2px 6px #24355303;
+}
+.formpart {
+  padding: 25px 26px;
+}
+.settings {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 15px;
+}
+.num {
+  font: 600 12px var(--mono);
+  color: var(--blue);
+  background: var(--tint);
+  padding: 5px 6px;
+  border-radius: 5px;
+}
+.text {
+  font-size: 13px;
+  min-height: 28px;
+  padding: 2px 0;
+}
+.text:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#sourceForm {
+  margin: 16px 0 12px;
+}
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid #c7d0e0;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  min-height: 44px;
+}
+#repo {
+  font: 14px var(--mono);
+  min-height: 46px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #79869c;
+}
+select {
+  padding-right: 6px;
+}
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: #93a2bf;
+}
+label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  min-width: 0;
+}
+label select {
+  color: var(--ink);
+  margin-top: 5px;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1.16fr;
+  gap: 12px;
+}
+.primary,
+.secondary {
+  border-radius: 8px;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 9px 17px;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.3;
+}
+.inputRow .primary {
+  min-height: 46px;
+  white-space: nowrap;
+}
+.primary {
+  color: #fff;
+  background: var(--blue);
+  border: 1px solid var(--blue);
+}
+.primary:hover {
+  background: #0c32c0;
+  text-decoration: none;
+}
+.secondary {
+  border: 1px solid #cbd2e2;
+  background: white;
+  color: #23334c;
+}
+.secondary:hover {
+  text-decoration: none;
+}
+#pasteWrap textarea {
+  resize: vertical;
+  font-family: var(--mono);
+  margin-bottom: 8px;
+}
+#examples {
+  display: flex;
+  gap: 5px 11px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+#examples button {
+  font-weight: 500;
+  min-height: 22px;
+  color: #435470;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #bdc7d8;
+}
+#examples button:hover,
+#examples button[aria-pressed='true'] {
+  color: var(--blue);
+  text-decoration-color: currentColor;
+}
+summary {
+  font-size: 13px;
+  color: var(--muted);
+  user-select: none;
+}
+summary:hover {
+  color: var(--blue);
+}
+details p,
+#detectStatus,
+#status,
+.muted,
+.advice {
+  color: var(--muted);
+  font-size: 13px;
+}
+details p {
+  margin-top: 8px;
+}
+#status {
+  margin: 8px 0;
+  color: var(--amber);
+}
+#result {
+  min-width: 0;
+  display: flex;
+}
+.receipt {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-color: #c9d5ed;
+}
+.receipt:before {
+  content: '';
+  display: block;
+  height: 5px;
+  background: var(--blue);
+}
+.ticketTop {
+  padding: 22px 28px 20px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+}
+.project {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.project small {
+  display: block;
+  color: var(--muted);
+  font: 12px/1.6 var(--mono);
+  margin-top: 3px;
+}
+.badge,
+.verdict,
+.stamp {
+  width: fit-content;
+  padding: 4px 9px;
+  line-height: 1.4;
+  font-size: 12px;
+  font-weight: 650;
+  border-radius: 5px;
+}
+.badge {
+  flex-shrink: 0;
+  background: #eef2f8;
+  color: #506079;
+  max-width: 45%;
+}
+.cut {
+  position: relative;
+  border-top: 1.5px dashed #c1cde4;
+}
+.cut:before,
+.cut:after {
+  position: absolute;
+  top: -10px;
+  width: 18px;
+  height: 18px;
+  content: '';
+  border: 1px solid #c9d5ed;
+  background: var(--bg);
+  border-radius: 50%;
+}
+.cut:before {
+  left: -11px;
+}
+.cut:after {
+  right: -11px;
+}
+.ticketBody {
+  padding: 23px 28px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.stamp,
+.match {
+  color: var(--green);
+  background: #e4f5ed;
+}
+.stamp .i {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.5;
+}
+.check,
+.review,
+.tie,
+.need-cpu,
+.none {
+  color: var(--amber);
+  background: #fff2d8;
+}
+.mismatch {
+  color: var(--red);
+  background: #ffebe8;
+}
+.filename {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.filename code,
+.headline {
+  font: 700 clamp(17px, 1.9vw, 22px) / 1.45 var(--mono);
+  letter-spacing: -0.5px;
+  color: #12213e;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.headline {
+  font-family: inherit;
+}
+.square {
+  border: 1px solid var(--line);
+  color: #556781;
+  background: #fff;
+  min-width: 33px;
+  height: 33px;
+  border-radius: 7px;
+}
+.square:hover {
+  background: var(--tint);
+  color: var(--blue);
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 0;
+  color: #4c5e7a;
+  font: 500 13px/1.5 var(--mono);
+}
+.facts span + span:before {
+  content: '·';
+  margin: 0 9px;
+  color: #9fa9bd;
+}
+.rationale {
+  color: #43516a;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.ticketFoot {
+  padding: 0 28px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ticketFoot a,
+.ticketFoot button {
+  flex: auto;
+}
+.ticketFoot .i {
+  width: 16px;
+}
+.barcode {
+  display: inline-block;
+  width: 58px;
+  height: 20px;
+  background: repeating-linear-gradient(
+    90deg,
+    #8593ad 0 1px,
+    transparent 1px 3px,
+    #8593ad 3px 5px,
+    transparent 5px 6px,
+    #8593ad 6px 7px,
+    transparent 7px 10px,
+    #8593ad 10px 13px,
+    transparent 13px 16px
+  );
+}
+#all {
+  margin: 20px 0 30px;
+  overflow: hidden;
+}
+#all > summary {
+  padding: 18px 25px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink);
+}
+#all > summary::-webkit-details-marker {
+  display: none;
+}
+#all[open] > summary svg {
+  transform: rotate(180deg);
+}
+#allSubtitle {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.search {
+  padding: 0 25px 14px;
+}
+.search select {
+  width: auto;
+}
+.asset {
+  border-top: 1px solid #e5e8ef;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 25px;
+  font-size: 14px;
+}
+.asset > div {
+  min-width: 0;
+}
+.asset small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.asset .text {
+  flex-shrink: 0;
+}
+footer {
+  padding: 22px 0 34px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  gap: 18px;
+}
+footer span:first-child {
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+.upload {
+  padding: 18px;
+}
+#drop {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: #f6f9ff;
+  border: 1px dashed #a8bce8;
+  border-radius: 10px;
+  padding: 26px 24px;
+}
+#drop.over {
+  background: #e1eaff;
+  border-color: var(--blue);
+}
+#drop > div {
+  flex: 1;
+}
+#drop p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.big {
+  width: 42px;
+  height: 42px;
+  color: var(--blue);
+  stroke-width: 1.4;
+}
+#targets {
+  padding: 15px 6px 0;
+}
+#matrix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  margin-top: 10px;
+}
+#matrix label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+input[type='checkbox'] {
+  min-height: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+#reference {
+  margin-bottom: 14px;
+  padding: 17px 22px;
+  border-left: 4px solid var(--blue);
+  overflow-wrap: anywhere;
+}
+#reference .text {
+  flex-shrink: 0;
+}
+#reference code {
+  font-weight: 650;
+}
+#reference p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+#progress,
+#missing {
+  font-size: 14px;
+  margin: 14px 0;
+  padding: 12px 17px;
+  background: var(--tint);
+  border-radius: 9px;
+}
+#missing {
+  background: #fff2d8;
+  color: var(--amber);
+}
+.advice {
+  margin: 20px 0;
+  max-width: 900px;
+}
+.auditTools {
+  margin: 22px 0 13px;
+  flex-wrap: wrap;
+}
+.actions {
+  gap: 17px;
+}
+#clear {
+  color: var(--muted);
+}
+.auditRow {
+  padding: 20px 24px;
+  margin-bottom: 10px;
+}
+.auditRow h3 {
+  overflow-wrap: anywhere;
+  font: 650 15px/1.6 var(--mono);
+  margin: 0;
+  min-width: 0;
+}
+.auditRow .verdict {
+  flex-shrink: 0;
+}
+.auditRow .row {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.auditRow .row select {
+  width: auto;
+  min-height: 36px;
+  padding: 5px 8px;
+  max-width: 100%;
+}
+.auditRow details {
+  margin-top: 8px;
+}
+.proof {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.proof:first-of-type {
+  margin-top: 10px;
+}
+.proof span {
+  display: block;
+  color: var(--muted);
+}
+.hash {
+  margin: 10px 0;
+  padding: 9px 10px;
+  font: 13px/1.6 var(--mono);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+#toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  background: #172439;
+  color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 26px #0002;
+  font-size: 14px;
+  width: max-content;
+  max-width: 86vw;
+  overflow-wrap: anywhere;
+  z-index: 4;
+}
+@media (max-width: 930px) {
+  .shell {
+    width: calc(100% - 42px);
+  }
+  .workbench {
+    gap: 14px;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+  .formpart,
+  .ticketBody,
+  .ticketTop {
+    padding: 20px;
+  }
+  .ticketFoot {
+    padding: 0 20px 20px;
+  }
+  .illustration {
+    width: 186px;
+    margin: 0;
+  }
+  .local {
+    display: none;
+  }
+  .intro p {
+    font-size: 15px;
+  }
+}
+@media (max-width: 740px) {
+  .shell {
+    width: calc(100% - 32px);
+    max-width: 590px;
+  }
+  .bar {
+    display: flex;
+    height: auto;
+    gap: 0;
+    flex-wrap: wrap;
+    padding-top: 14px;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand svg {
+    width: 31px;
+    height: 31px;
+  }
+  .right {
+    order: 1;
+  }
+  nav {
+    order: 2;
+    width: 100%;
+    height: 47px;
+    justify-content: space-evenly;
+    margin-top: 7px;
+    gap: 0;
+  }
+  nav button {
+    min-width: 43%;
+    font-size: 14px;
+  }
+  .intro {
+    margin: 26px 0 18px;
+    display: block;
+  }
+  .intro h1 {
+    font-size: clamp(26px, 7.7vw, 36px);
+  }
+  .intro p {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .intro .secondary {
+    margin-top: 13px;
+  }
+  .illustration {
+    display: none;
+  }
+  .workbench {
+    display: block;
+  }
+  .forms {
+    margin-bottom: 16px;
+  }
+  .formpart {
+    padding: 17px 18px;
+  }
+  .settings {
+    gap: 11px;
+  }
+  #sourceForm {
+    margin: 12px 0 10px;
+  }
+  #repo,
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  #repo {
+    font: 15px var(--mono);
+  }
+  .primary,
+  .secondary {
+    padding: 9px 13px;
+  }
+  #examples {
+    gap: 5px 10px;
+  }
+  #examples button {
+    min-height: 26px;
+  }
+  .num {
+    font-size: 11px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  .ticketBody {
+    gap: 12px;
+  }
+  .ticketFoot {
+    flex-direction: column;
+  }
+  .ticketTop {
+    padding: 17px 20px;
+  }
+  .project {
+    font-size: 15px;
+  }
+  #all {
+    margin-top: 16px;
+  }
+  #all > summary {
+    gap: 8px;
+    padding: 15px 17px;
+    font-size: 14px;
+  }
+  #allSubtitle {
+    font-size: 12px;
+  }
+  .search,
+  .asset {
+    padding: 12px 15px;
+  }
+  .asset {
+    font-size: 13px;
+  }
+  footer {
+    display: block;
+    padding-bottom: 28px;
+  }
+  footer span {
+    display: block;
+    margin-bottom: 5px;
+  }
+  #drop {
+    padding: 20px;
+    flex-direction: column;
+    text-align: center;
+    gap: 12px;
+  }
+  #drop button {
+    width: 100%;
+  }
+  .upload {
+    padding: 12px;
+  }
+  .auditRow {
+    padding: 16px;
+  }
+  #reference {
+    padding: 15px;
+  }
+  .refrow {
+    align-items: flex-start;
+  }
+  #targets {
+    padding-bottom: 5px;
+  }
+  .actions {
+    gap: 14px;
+  }
+  #toast {
+    bottom: 20px;
+  }
+}
+@media (max-width: 360px) {
+  .shell {
+    width: calc(100% - 24px);
+  }
+  .formpart,
+  .ticketTop,
+  .ticketBody {
+    padding: 15px;
+  }
+  .two {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .ticketFoot {
+    padding: 0 15px 15px;
+  }
+  .inputRow .primary svg {
+    display: none;
+  }
+  .primary,
+  .secondary {
+    padding: 9px 10px;
+  }
+  .text {
+    font-size: 12px;
+  }
+}
+
+.breakdown {
+  margin-top: auto;
+  justify-content: space-between;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  min-height: 26px;
+}
+.breakdown:hover {
+  color: var(--blue);
+}
+.breakdown .i {
+  width: 15px;
+  height: 15px;
+}
+.splitline {
+  height: 5px;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+  margin-top: -9px;
+}
+.splitline span:first-child {
+  background: var(--blue);
+}
+.splitline span:last-child {
+  background: #e2e8f4;
+}
+@media (max-width: 740px) {
+  .ticketBody {
+    padding-bottom: 18px;
+  }
+  .asset .text,
+  .text {
+    min-height: 33px;
+  }
+  .inputRow #repo {
+    font-size: 16px;
+  }
+}
+
+#authorTools {
+  justify-content: flex-end;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: -16px;
+  flex-wrap: wrap;
+}
+#tableDialog {
+  width: min(740px, 95vw);
+  max-height: 92dvh;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  padding: 23px;
+}
+#tableDialog::backdrop {
+  background: #1628427d;
+}
+#tableDialog p {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+#tableCount {
+  font-size: 14px;
+  color: var(--blue);
+}
+#tableBody {
+  display: block;
+  white-space: pre;
+  resize: vertical;
+  margin: 12px 0 16px;
+  height: 40vh;
+  font: 13px/1.7 var(--mono);
+  background: var(--bg);
+  overflow: auto;
+}
+#tableDialog .actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 740px) {
+  #authorTools {
+    margin-top: 0;
+  }
+  #tableDialog {
+    padding: 17px;
+  }
+}
+</style>
+    <style>
+#transfer {
+  margin-top: 18px;
+  padding: 22px 26px;
+  scroll-margin-top: 12px;
+}
+#transfer .row {
+  flex-wrap: wrap;
+}
+#transfer label {
+  font-size: 13px;
+  color: var(--muted);
+  display: block;
+  min-width: 0;
+}
+#transfer label > :is(input:not([type='checkbox']), select) {
+  margin-top: 5px;
+}
+#transfer :is(select, input) {
+  min-width: 0;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+#transfer .transferGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 195px 120px auto auto;
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0 12px;
+}
+#networkJump {
+  margin-top: 10px;
+  font-size: 13px;
+}
+#transfer .routeNote,
+#transfer label.tick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#transfer label.tick input {
+  flex-shrink: 0;
+}
+.routeNote {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+#transfer p {
+  overflow-wrap: anywhere;
+}
+#transfer .alert,
+#transfer .alert p {
+  color: var(--red);
+}
+#transfer .verified {
+  color: var(--green);
+}
+#transfer .note {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 9px;
+}
+#networkOptions {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+#networkOptions summary {
+  font-weight: 650;
+  color: var(--blue);
+}
+#networkOptions .fields {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  margin: 12px 0;
+}
+#networkOptions .settingsIntro {
+  margin-top: 16px;
+}
+#networkOptions .hosts {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+#hostPlan {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.75 var(--mono);
+  margin: 14px 0;
+}
+#hostApply {
+  background: #994622;
+  border-color: #994622;
+}
+#transfer progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  accent-color: var(--blue);
+  margin: 12px 0;
+}
+#speedTable,
+#fileJob {
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+#fileJob {
+  padding: 15px 18px;
+  background: #f5f8ff;
+}
+#speedTable .measure {
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: 1fr 0.7fr 0.7fr 1fr 0.7fr 74px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+#speedTable .measure + .measure {
+  border-top: 1px solid var(--line);
+}
+#speedTable .chosen {
+  background: #f1f5ff;
+}
+#speedTable .measure.head {
+  background: #f5f7fa;
+  color: var(--muted);
+  font-size: 12px;
+}
+#transfer button.text {
+  font-size: 13px;
+}
+#transfer code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font: 13px/1.5 var(--mono);
+}
+#fileJob b {
+  overflow-wrap: anywhere;
+}
+#fileJob strong {
+  color: var(--blue);
+  font-size: 18px;
+}
+#jobFooter {
+  margin-top: 10px;
+}
+#jobStats {
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+#downloadHint {
+  margin: 14px 0 0;
+}
+@media (max-width: 960px) {
+  #transfer .transferGrid {
+    grid-template-columns: minmax(0, 1fr) 1fr auto auto;
+  }
+  #fileChoice {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 740px) {
+  #transfer {
+    padding: 18px 16px;
+  }
+  #transfer .transferGrid,
+  #networkOptions .fields {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+  #speedTable .measure {
+    grid-template-columns: 1fr 1fr;
+    font-size: 12px;
+  }
+  #speedTable .measure.head {
+    display: none;
+  }
+  #speedTable .measure span[data-label]::before {
+    content: attr(data-label) ' ';
+    color: var(--muted);
+  }
+  #speedTable .measure b {
+    overflow-wrap: anywhere;
+  }
+  #speedTable .measure span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #transfer .row button {
+    max-width: 100%;
+  }
+  #transfer .transferGrid button {
+    padding-inline: 6px;
+  }
+  #fileJob {
+    padding: 12px;
+  }
+  #transfer .routeNote {
+    align-items: flex-start;
+  }
+}
+#quickNetwork {
+  flex-wrap: wrap;
+}
+#quickNetwork button {
+  margin-top: 10px;
+  font-size: 13px;
+}
+#connectivity {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+#connectivity .netRow {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) 56px 96px;
+  margin-bottom: 5px;
+  overflow-wrap: anywhere;
+  align-items: center;
+}
+#connectivity .netRow :last-child {
+  text-align: right;
+}
+#connectivity .netRow b {
+  color: var(--ink);
+}
+#connectivity p {
+  margin-top: 9px;
+}
+@media (max-width: 430px) {
+  #connectivity .netRow {
+    grid-template-columns: minmax(0, 1fr) 43px 74px;
+  }
+}
+</style>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+      <symbol id="brand" viewBox="0 0 40 40">
+        <rect x="1" y="1" width="38" height="38" rx="10" fill="#1643e6" />
+        <path d="M10 7H30V33L25 30 20 33 15 30 10 33Z" fill="#fff" />
+        <path d="m14 18 5 5 8-10" fill="none" stroke="#1643e6" stroke-width="3" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" /></symbol>
+      <symbol id="ext" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></symbol>
+      <symbol id="inspect" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6M7 10l2 2 4-4" />
+      </symbol>
+      <symbol id="ico-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="12" height="13" rx="2" />
+        <path d="M15 5V3H3v13h2" />
+      </symbol>
+      <symbol id="file" viewBox="0 0 24 24">
+        <path d="M5 3h9l5 5v13H5zM14 3v6h5m-7 2v7m-3-3 3 3 3-3" />
+      </symbol>
+      <symbol id="box" viewBox="0 0 24 24">
+        <path d="M12 2 2.8 7v10l9.2 5 9.2-5V7L12 2Zm0 10L3 7m9 5 9-5M12 12v10M7 5l9 5v4" />
+      </symbol>
+      <symbol id="lock" viewBox="0 0 24 24">
+        <rect x="5" y="10" width="14" height="11" rx="2" />
+        <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" />
+      </symbol>
+      <symbol id="tip" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v6m0-10v1" />
+      </symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+    </svg>
+    <header>
+      <div class="shell bar">
+        <div class="brand">
+          <svg width="35" height="35" aria-hidden="true"><use href="#brand" /></svg>ArchReceipt
+        </div>
+        <nav aria-label="Tools">
+          <button id="chooseTab" aria-pressed="true">
+            <svg class="i"><use href="#download" /></svg
+            ><span data-en="Pick a download">选下载包</span></button
+          ><button id="auditTab" aria-pressed="false">
+            <svg class="i"><use href="#inspect" /></svg><span data-en="Check files">验文件</span>
+          </button>
+        </nav>
+        <div class="right">
+          <span class="local"
+            ><svg class="i"><use href="#lock" /></svg
+            ><span data-en="Files stay local">文件不上传</span></span
+          ><button id="lang" lang="en" aria-label="Switch to English">EN</button>
+        </div>
+      </div>
+    </header>
+    <main class="shell">
+      <section id="choose">
+        <div class="intro">
+          <div>
+            <h1>
+              <span data-en="Which GitHub file">GitHub 上，</span
+              ><span class="accent" data-en=" should I download?">该下哪个包？</span>
+            </h1>
+            <p data-en="Paste a public release link, pick your device and see which file fits.">
+              贴入公开仓库或 Release 链接，按设备筛出合适的文件。
+            </p>
+          </div>
+          <svg class="illustration" viewBox="0 0 264 100" aria-hidden="true">
+            <g stroke="#7394fc" fill="none" stroke-width="1.5">
+              <path stroke-dasharray="4 5" d="M7 69h46q23 0 26-20t25-19h85m-41 38h92" />
+              <circle cx="6" cy="69" r="3" fill="#fff" />
+              <circle cx="241" cy="68" r="3" fill="#fff" />
+            </g>
+            <g transform="translate(96 6)" stroke-linejoin="round" stroke="#1643e6" stroke-width="1.8">
+              <path fill="#dbe5ff" d="M0 24 42 3l42 21-42 21Z" />
+              <path fill="#f7faff" d="m0 24 42 21v40L0 64Z" />
+              <path fill="#1643e6" d="m42 45 42-21v40L42 85Z" />
+              <path fill="#fff" d="m17 16 42 21v12l9-4V32L26 11Z" />
+              <path d="m7 52 19 10m-19-5 11 6" fill="none" />
+            </g>
+            <g transform="rotate(10 197 36)">
+              <rect
+                x="165"
+                y="12"
+                width="53"
+                height="33"
+                rx="4"
+                fill="#ffdf60"
+                stroke="#202d4c"
+                stroke-width="1.5"
+              />
+              <path
+                stroke="#202d4c"
+                stroke-width="2"
+                d="M172 18v20m4-20v20m7-20v20m3-20v20m6-20v20m4-20v20m3-20v20m6-20v20m5-20v20"
+              />
+            </g>
+          </svg>
+        </div>
+        <div class="workbench">
+          <div class="card forms">
+            <div class="formpart">
+              <div class="row">
+                <h2>
+                  <span class="num">01</span
+                  ><span id="sourceHeading" data-en="GitHub repository">GitHub 仓库</span>
+                </h2>
+                <button class="text" id="sourceMode" data-en="Paste file list">粘贴文件名</button>
+              </div>
+              <form id="sourceForm">
+                <div class="row inputRow">
+                  <input
+                    id="repo"
+                    aria-labelledby="sourceHeading"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="owner/repo"
+                    maxlength="700"
+                  />
+                  <button class="primary" id="loadRepo">
+                    <span data-en="Find">读取</span><svg class="i"><use href="#arrow" /></svg>
+                  </button>
+                </div>
+                <div id="pasteWrap" hidden>
+                  <textarea
+                    id="paste"
+                    rows="4"
+                    aria-labelledby="sourceHeading"
+                    spellcheck="false"
+                    maxlength="1000000"
+                    placeholder="demo-windows-x64.exe&#10;demo-mac-arm64.zip"
+                  ></textarea
+                  ><button
+                    class="primary"
+                    id="useList"
+                    type="button"
+                    data-en="Filter one filename per line"
+                  >
+                    按每行一个文件名筛选
+                  </button>
+                </div>
+              </form>
+              <div id="quickNetwork" class="row">
+                <button id="networkJump" class="text" hidden data-en="Proxy and hosts settings">
+                  设置下载代理与 hosts
+                </button>
+                <button class="text" id="quickPing" data-en="Test connection" hidden>单独 Ping</button>
+              </div>
+              <div id="connectivity" hidden role="status"></div>
+              <p id="status" role="status" hidden></p>
+              <div id="examples">
+                <span data-en="Try">示例</span
+                ><button data-sample="localsend/localsend">LocalSend</button
+                ><button data-sample="obsproject/obs-studio">OBS</button
+                ><button data-sample="cli/cli">GitHub CLI</button
+                ><button data-sample="Flow-Tube/Flow">Flow</button
+                ><button data-sample="termux/termux-app">Termux</button>
+              </div>
+            </div>
+            <div class="formpart settings">
+              <div class="row">
+                <h2><span class="num">02</span><span data-en="Target device">目标设备</span></h2>
+                <button class="text" id="detect" data-en="Use this device">识别本机</button>
+              </div>
+              <div class="two">
+                <label
+                  ><span data-en="Operating system">系统</span
+                  ><select id="os">
+                    <option value="windows">Windows</option>
+                    <option value="macos">macOS</option>
+                    <option value="linux">Linux</option>
+                    <option value="android">Android</option>
+                    <option value="ios">iOS / iPadOS</option>
+                  </select></label
+                >
+                <label
+                  ><span data-en="Processor">处理器</span
+                  ><select id="arch"></select
+                ></label>
+              </div>
+              <label
+                ><span data-en="Package preference">安装偏好</span
+                ><select id="mode"></select
+              ></label>
+              <details id="cpuHelp">
+                <summary data-en="How do I find my processor?">不知道处理器型号？</summary>
+                <p id="howCpu"></p>
+              </details>
+              <p class="muted" id="detectStatus" role="status" hidden></p>
+            </div>
+          </div>
+          <div id="result" aria-live="polite"></div>
+        </div>
+        <section class="card" id="transfer" hidden aria-labelledby="transferTitle">
+          <div class="row">
+            <h2>
+              <span class="num">03</span
+              ><span id="transferTitle" data-en="Accelerated download">加速下载</span>
+            </h2>
+            <span class="muted" id="transferTrust"></span>
+          </div>
+          <div class="transferGrid">
+            <label id="fileChoice"
+              ><span data-en="Release asset">下载文件</span
+              ><select id="selectedAsset"></select
+            ></label>
+            <label
+              ><span data-en="Route">下载线路</span
+              ><select id="mirror">
+                <option value="direct" data-en="GitHub direct">GitHub 直连</option>
+                <option value="auto" data-en="Fastest sample">测速自动选线</option>
+                <option value="net">ghproxy.net</option>
+                <option value="ghproxy">gh-proxy.com</option>
+              </select></label
+            >
+            <label
+              ><span data-en="Connections">分段并发</span
+              ><select id="workers">
+                <option value="1" data-en="Single">单连接</option>
+                <option value="2" data-en="2 parts">2 路</option>
+                <option value="4" selected data-en="4 parts">4 路</option>
+                <option value="8" data-en="8 parts">8 路</option>
+              </select></label
+            >
+            <button class="secondary" id="testRoutes" data-en="Ping & test">Ping 测速</button>
+            <button class="primary" id="startDownload">开始下载</button>
+          </div>
+          <div class="routeNote">
+            <label class="tick"
+              ><input type="checkbox" id="allowMirrors" /><span
+                data-en="Allow ghproxy.net and gh-proxy.com to see the public file URL"
+                >允许 ghproxy.net 和 gh-proxy.com 获取公开文件链接</span
+              ></label
+            >
+            <span class="muted" id="routeSummary"></span>
+          </div>
+          <p class="note" id="selectionNote"></p>
+          <p id="transferStatus" role="status" class="note" hidden></p>
+          <div id="speedTable" hidden></div>
+          <div id="fileJob" hidden>
+            <div class="row"><b id="jobName"></b><strong id="jobPercent"></strong></div>
+            <progress id="transferBar" max="100" value="0" aria-label="Download progress"></progress>
+            <p id="jobStats"></p>
+            <p id="jobResult" class="note"></p>
+            <div class="row" id="jobFooter">
+              <code id="jobHash"></code>
+              <button class="text" id="pauseDownload" data-en="Pause">暂停</button>
+              <button class="text" id="openDownload" data-en="Open folder">打开目录</button>
+            </div>
+          </div>
+          <details id="networkOptions">
+            <summary data-en="Proxy and hosts settings">代理与 hosts 设置</summary>
+            <div class="fields">
+              <label
+                ><span data-en="Connection">连接方式</span
+                ><select id="connection">
+                  <option value="direct" data-en="Direct">不使用代理</option>
+                  <option value="env" data-en="Use HTTPS_PROXY / NO_PROXY">
+                    读取环境变量 HTTPS_PROXY / NO_PROXY
+                  </option>
+                  <option value="manual" data-en="Custom proxy">手动指定代理</option>
+                  <option value="local" data-en="Override DNS in this app">仅在助手内改 hosts</option>
+                </select></label
+              >
+              <label id="proxyField" hidden
+                ><span data-en="Proxy URL with port">代理地址和端口</span
+                ><input
+                  type="password"
+                  autocapitalize="off"
+                  id="proxy"
+                  maxlength="1024"
+                  autocomplete="off"
+                  placeholder="http://127.0.0.1:7890"
+                  spellcheck="false"
+              /></label>
+            </div>
+            <p
+              data-en="HTTP, HTTPS and SOCKS5 apply to release lookup, tests and downloads. Credentials are kept in memory for this page only. No changes to the system proxy."
+            >
+              支持 HTTP、HTTPS 和
+              SOCKS5。读取发布页、测速和下载共用此设置。代理信息只留在当前页面，不修改系统代理。
+            </p>
+            <div class="hosts">
+              <h3 data-en="GitHub hostname mapping">GitHub 域名映射</h3>
+              <div class="fields">
+                <label
+                  ><span data-en="Hostname">域名</span
+                  ><select id="hostName">
+                    <option>github.com</option>
+                    <option>api.github.com</option>
+                    <option>release-assets.githubusercontent.com</option>
+                    <option>objects.githubusercontent.com</option>
+                    <option>github-releases.githubusercontent.com</option>
+                  </select></label
+                >
+                <label
+                  ><span data-en="Trusted public IP">可信公网 IP</span
+                  ><input
+                    id="hostIP"
+                    autocomplete="off"
+                    spellcheck="false"
+                    maxlength="64"
+                    placeholder="IPv4 / IPv6"
+                /></label>
+              </div>
+              <p
+                data-en="For temporary routing, select the in-app override above. System edits affect other apps, require admin access and replace only the single ArchReceipt entry. Each change creates a backup."
+              >
+                临时使用时选上方“仅在助手内改
+                hosts”。写入系统会影响其他应用，需要管理员权限。助手只管理一条映射，每次操作先备份，不覆盖你已有的其他映射。
+              </p>
+              <div class="row settingsIntro">
+                <button id="previewWrite" class="secondary" data-en="Preview system edit">
+                  预览写入系统
+                </button>
+                <button id="previewRemove" class="text" data-en="Preview undo">预览撤销助手映射</button>
+              </div>
+              <pre id="hostPlan" role="status" hidden></pre>
+              <button id="hostApply" class="primary" hidden data-en="Confirm system edit">
+                确认修改系统 hosts
+              </button>
+            </div>
+          </details>
+        </section>
+        <details id="downloadHint">
+          <summary data-en="Need Ping, mirror switching or resumable downloads?">
+            需要 Ping 测速、镜像切换或断点续传？
+          </summary>
+          <p
+            data-en="Open the ArchReceipt desktop application to access its download engine. The portable page and extension keep using browser downloads."
+          >
+            请运行 ArchReceipt 桌面版启用本地下载引擎、代理和 hosts 设置。单页版和扩展版使用浏览器下载。
+          </p>
+        </details>
+        <details id="all" class="card">
+          <summary>
+            <span id="allTitle"></span><span id="allSubtitle"></span
+            ><svg class="i"><use href="#down" /></svg>
+          </summary>
+          <div class="row search">
+            <input type="search" id="filter" aria-label="Filter files" autocomplete="off" /><select
+              id="scope"
+              aria-label="Filter by compatibility"
+            >
+              <option value="all" data-en="All">全部</option>
+              <option value="yes" data-en="Candidates">候选</option>
+              <option value="no" data-en="Filtered out">已排除</option>
+            </select>
+          </div>
+          <div id="assetList"></div>
+        </details>
+        <div id="authorTools" class="row">
+          <span data-en="For maintainers">给维护者</span>
+          <button class="text" id="makeTable">
+            <span data-en="Make a README download table">生成 README 下载表</span
+            ><svg class="i"><use href="#arrow" /></svg>
+          </button>
+        </div>
+      </section>
+      <section id="audit" hidden>
+        <div class="intro">
+          <div>
+            <h1>
+              <span data-en="Check ">核对</span
+              ><span class="accent" data-en="your download">下载文件</span>
+            </h1>
+            <p data-en="Compare release labels with native headers. No files run or leave your device.">
+              读包内程序头，核对平台与架构。全程不运行、不上传文件。
+            </p>
+          </div>
+          <button class="secondary" id="demoAudit" data-en="Try 4 example archives">
+            试试 4 个示例包
+          </button>
+        </div>
+        <div class="card" id="reference" hidden></div>
+        <div class="card upload">
+          <div id="drop">
+            <svg class="i big"><use href="#box" /></svg>
+            <div>
+              <h2 data-en="Drop files here">拖入发布文件</h2>
+              <p data-en="ZIP / TAR / TGZ / EXE / ELF / Mach-O / IPA / APK · up to 128 MiB per file">
+                ZIP / TAR / TGZ / EXE / ELF / Mach-O / IPA / APK · 单文件上限 128 MiB
+              </p>
+            </div>
+            <button class="primary" id="select">
+              <span data-en="Choose files">选择文件</span
+              ><svg class="i"><use href="#arrow" /></svg></button
+            ><input id="files" type="file" hidden multiple />
+          </div>
+          <details id="targets">
+            <summary data-en="Check for missing builds (optional)">检查是否漏发平台（可选）</summary>
+            <div id="matrix"></div>
+          </details>
+        </div>
+        <div id="progress" role="status" hidden></div>
+        <div id="output" hidden>
+          <div class="row auditTools">
+            <h2 id="summary" aria-live="polite"></h2>
+            <div class="actions">
+              <button class="text" id="markdown" data-en="Save Markdown">导出 Markdown</button
+              ><button class="text" id="json" data-en="Save JSON">导出 JSON</button
+              ><button class="text" id="clear" data-en="Clear">清空</button>
+            </div>
+          </div>
+          <p id="missing" hidden></p>
+          <div id="records"></div>
+        </div>
+        <p
+          class="advice"
+          data-en="Headers can describe an installer stub, not its payload. ELF does not prove a Linux distribution. This check cannot establish trust, signing, or launchability."
+        >
+          程序头可能仅代表安装器本身。ELF 不能证明适配某个 Linux
+          发行版。这项检查无法证明文件安全、签名有效或一定能运行。
+        </p>
+      </section>
+      <footer>
+        <span>ArchReceipt&nbsp; 0.2.0</span
+        ><span
+          data-en="Reading a repository contacts api.github.com. Examples and local checks work offline."
+          >读取仓库时会请求 api.github.com。示例和文件检查可离线使用。</span
+        >
+      </footer>
+    </main>
+    <div id="toast" role="status" hidden></div>
+    <script data-inspector>
+/* Read a bounded view of a native header. No toolchains or host-OS assumptions. */
+(function (root, create) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = create();
+  else root.ArchNative = create();
+})(globalThis, function () {
+  'use strict';
+  const machinePE = {
+    0x14c: 'x86',
+    0x8664: 'x64',
+    0x1c4: 'arm',
+    0xaa64: 'arm64',
+    0xa641: 'arm64',
+    0xa64e: 'arm64',
+  };
+  const machineMach = { 7: 'x86', 0x1000007: 'x64', 12: 'arm', 0x100000c: 'arm64' };
+  const thinMagic = [0xfeedface, 0xfeedfacf, 0xcefaedfe, 0xcffaedfe];
+  const fatMagic = [0xcafebabe, 0xbebafeca, 0xcafebabf, 0xbfbafeca];
+  function invalid() {
+    throw new Error('invalid-header');
+  }
+  function identify(bytes) {
+    if (bytes.length < 4) return null;
+    const d = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const magic = d.getUint32(0);
+    function header(format, os, cpu, role, detail, warning) {
+      return {
+        format,
+        os,
+        arch: cpu ? [cpu] : [],
+        role,
+        detail,
+        warning: warning || (cpu ? '' : 'unknown-cpu'),
+      };
+    }
+    if (d.getUint16(0) === 0x4d5a) {
+      if (d.byteLength < 64) invalid();
+      const off = d.getUint32(60, true);
+      if (off < 64 || off + 24 > bytes.length || d.getUint32(off) !== 0x50450000) invalid();
+      const machine = d.getUint16(off + 4, true),
+        flags = d.getUint16(off + 22, true);
+      const optionalSize = d.getUint16(off + 20, true);
+      const op = off + 24;
+      if (optionalSize < 2 || op + optionalSize > bytes.length || !(flags & 2)) invalid();
+      const width = d.getUint16(op, true);
+      if (![0x10b, 0x20b].includes(width)) invalid();
+      const cpu = machinePE[machine];
+      const bits64 = width === 0x20b;
+      if (cpu && bits64 !== cpu.endsWith('64')) invalid();
+      const sizeAt = bits64 ? 108 : 92;
+      if (optionalSize < sizeAt + 4) invalid();
+      const managed =
+        optionalSize >= sizeAt + 4 + 15 * 8 &&
+        d.getUint32(op + sizeAt, true) > 14 &&
+        d.getUint32(op + sizeAt + 4 + 14 * 8, true) !== 0;
+      return header(
+        bits64 ? 'PE32+' : 'PE32',
+        'windows',
+        cpu,
+        flags & 0x2000 ? 'library' : 'program',
+        'Machine 0x' + machine.toString(16),
+        managed ? 'managed-pe' : ''
+      );
+    }
+    if (magic === 0x7f454c46) {
+      if (![1, 2].includes(bytes[4]) || ![1, 2].includes(bytes[5]) || bytes[6] !== 1) invalid();
+      const little = bytes[5] === 1,
+        bits64 = bytes[4] === 2;
+      if (bytes.length < (bits64 ? 64 : 52)) invalid();
+      const kind = d.getUint16(16, little),
+        machine = d.getUint16(18, little);
+      if (![2, 3].includes(kind)) return null; // Object files are not release programs.
+      const cpu = {
+        3: 'x86',
+        40: 'arm',
+        62: 'x64',
+        183: 'arm64',
+        243: bits64 ? 'riscv64' : '',
+        21: little ? 'ppc64le' : 'ppc64',
+      }[machine];
+      if (cpu && bits64 !== cpu.includes('64')) invalid();
+      const os = { 0: 'elf', 3: 'linux', 9: 'freebsd' }[bytes[7]] || 'other-elf';
+      return header(
+        'ELF' + (bits64 ? '64' : '32'),
+        os,
+        cpu,
+        kind === 2 ? 'program' : 'dynamic',
+        'e_machine ' + machine + ' · OSABI ' + bytes[7],
+        os === 'other-elf' ? 'other-abi' : ''
+      );
+    }
+    if (thinMagic.includes(magic)) {
+      const le = magic === 0xcefaedfe || magic === 0xcffaedfe;
+      const bits64 = magic === 0xfeedfacf || magic === 0xcffaedfe;
+      const fixed = bits64 ? 32 : 28;
+      if (bytes.length < fixed) invalid();
+      const machine = d.getUint32(4, le),
+        cpu = machineMach[machine];
+      const kind = d.getUint32(12, le);
+      if (![2, 6, 8].includes(kind)) return null;
+      if (cpu && bits64 !== cpu.endsWith('64')) invalid();
+      const count = d.getUint32(16, le),
+        end = fixed + d.getUint32(20, le);
+      if (end > bytes.length || count > 8192) invalid();
+      let pos = fixed,
+        os = 'apple';
+      for (let i = 0; i < count; i++) {
+        if (pos + 8 > end) invalid();
+        const cmd = d.getUint32(pos, le),
+          len = d.getUint32(pos + 4, le);
+        if (len < 8 || pos + len > end) invalid();
+        if (cmd === 0x32) {
+          if (len < 24) invalid();
+          const platform = d.getUint32(pos + 8, le);
+          os = { 1: 'macos', 2: 'ios', 6: 'macos', 7: 'ios-simulator' }[platform] || 'other-apple';
+        } else if (cmd === 0x24) os = 'macos';
+        else if (cmd === 0x25) os = 'ios';
+        pos += len;
+      }
+      return header(
+        'Mach-O',
+        os,
+        cpu,
+        kind === 2 ? 'program' : 'library',
+        'cputype 0x' + machine.toString(16),
+        os === 'other-apple' ? 'other-abi' : ''
+      );
+    }
+    if (fatMagic.includes(magic)) {
+      if (bytes.length < 8) invalid();
+      const le = magic === 0xbebafeca || magic === 0xbfbafeca;
+      const wide = magic === 0xcafebabf || magic === 0xbfbafeca;
+      const count = d.getUint32(4, le),
+        stride = wide ? 32 : 20;
+      if (magic === 0xcafebabe && count >= 45 && count <= 200) return null; // Java .class
+      if (!count || count > 32 || 8 + stride * count > bytes.length) invalid();
+      const slices = [],
+        regions = [];
+      for (let n = 0; n < count; n++) {
+        const pos = 8 + n * stride;
+        const read = (i) => (wide ? Number(d.getBigUint64(i, le)) : d.getUint32(i, le));
+        const offset = read(pos + 8),
+          len = read(pos + (wide ? 16 : 12));
+        if (
+          len < 28 ||
+          offset < 8 + count * stride ||
+          offset + len > bytes.length ||
+          !thinMagic.includes(d.getUint32(offset)) ||
+          regions.some(([a, b]) => offset < b && offset + len > a)
+        )
+          invalid();
+        regions.push([offset, offset + len]);
+        const thin = identify(bytes.subarray(offset, offset + len));
+        if (!thin || thin.arch[0] !== machineMach[d.getUint32(pos, le)]) invalid();
+        slices.push(thin);
+      }
+      if (slices.some((s) => s.os !== slices[0].os || s.role !== slices[0].role)) invalid();
+      return {
+        ...slices[0],
+        format: 'Mach-O fat',
+        arch: [...new Set(slices.flatMap((s) => s.arch))],
+        detail: slices.map((s) => s.detail).join(' + '),
+        warning: slices.find((s) => s.warning)?.warning || '',
+      };
+    }
+    return null;
+  }
+  return { identify };
+});
+</script>
+    <script data-inspector>
+/* Read-only, one-level archive reader. Archive names are labels, never filesystem paths. */
+(function (root, create) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = create();
+  else root.ArchArchives = create();
+})(globalThis, function () {
+  'use strict';
+  const limits = Object.freeze({
+    file: 128 * 1024 * 1024,
+    expanded: 192 * 1024 * 1024,
+    entries: 4096,
+    path: 1024,
+    native: 512,
+  });
+  const decode = (bytes) => new TextDecoder().decode(bytes);
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let r = i;
+    for (let j = 0; j < 8; j++) r = (r >>> 1) ^ (r & 1 ? 0xedb88320 : 0);
+    table[i] = r;
+  }
+  function crc32(bytes) {
+    let crc = -1;
+    for (let i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ table[(crc ^ bytes[i]) & 255];
+    return (crc ^ -1) >>> 0;
+  }
+  function fail(code = 'bad-archive') {
+    throw new Error(code);
+  }
+  async function inflate(data, format, bound) {
+    if (typeof DecompressionStream !== 'function') fail('decoder');
+    let stream;
+    try {
+      stream = new DecompressionStream(format);
+    } catch {
+      fail('decoder');
+    }
+    const reader = new Blob([data]).stream().pipeThrough(stream).getReader();
+    const chunks = [];
+    let count = 0;
+    try {
+      for (;;) {
+        const item = await reader.read();
+        if (item.done) break;
+        count += item.value.length;
+        if (count > bound) {
+          await reader.cancel().catch(() => {});
+          fail('limit');
+        }
+        chunks.push(item.value);
+      }
+    } catch (err) {
+      if (err.message === 'limit') throw err;
+      fail();
+    }
+    const result = new Uint8Array(count);
+    let offset = 0;
+    for (const c of chunks) {
+      result.set(c, offset);
+      offset += c.length;
+    }
+    return result;
+  }
+  function pathTracker() {
+    const names = new Set();
+    return function (path) {
+      if (!path || path.length > limits.path || /[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(path))
+        fail('path');
+      path = path.replace(/\\/g, '/').replace(/^(?:\.\/)+/, '');
+      if (!path || /^(?:\/|[a-z]:)/i.test(path) || path.split('/').includes('..')) fail('path');
+      if (names.has(path)) fail('duplicate');
+      names.add(path);
+      return path;
+    };
+  }
+  async function zip(bytes, visit) {
+    if (bytes.length < 22) fail();
+    const d = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const u16 = (i) => d.getUint16(i, true),
+      u32 = (i) => d.getUint32(i, true);
+    let e = bytes.length - 22;
+    const min = Math.max(0, e - 65535);
+    for (; e >= min; e--) {
+      if (u32(e) === 0x06054b50 && e + 22 + u16(e + 20) === bytes.length) break;
+    }
+    if (e < min || u16(e + 4) || u16(e + 6) || u16(e + 8) !== u16(e + 10)) fail();
+    const count = u16(e + 10);
+    if (count === 65535 || u32(e + 16) === 0xffffffff || u32(e + 12) === 0xffffffff) fail('zip64');
+    if (count > limits.entries) fail('limit');
+    let p = u32(e + 16),
+      total = 0;
+    const cd = p,
+      end = p + u32(e + 12),
+      track = pathTracker();
+    if (end > e) fail();
+    const list = [];
+    for (let i = 0; i < count; i++) {
+      if (p + 46 > end || u32(p) !== 0x02014b50) fail();
+      const flags = u16(p + 8),
+        method = u16(p + 10),
+        crc = u32(p + 16);
+      const size = u32(p + 20),
+        raw = u32(p + 24),
+        len = u16(p + 28),
+        extra = u16(p + 30),
+        comment = u16(p + 32);
+      const local = u32(p + 42);
+      if (flags & 1 || ![0, 8].includes(method)) fail('zip-method');
+      if (raw === 0xffffffff || size === 0xffffffff || local === 0xffffffff) fail('zip64');
+      if ((total += raw) > limits.expanded || len > limits.path) fail('limit');
+      if (p + 46 + len + extra + comment > end || local + 30 > cd || u32(local) !== 0x04034b50) fail();
+      const filename = bytes.subarray(p + 46, p + 46 + len);
+      if (
+        u16(local + 26) !== len ||
+        u16(local + 8) !== method ||
+        u16(local + 6) & 1 ||
+        !filename.every((b, j) => b === bytes[local + 30 + j])
+      )
+        fail();
+      const offset = local + 30 + len + u16(local + 28);
+      if (offset + size > cd || (method === 0 && size !== raw)) fail();
+      const name = decode(filename);
+      if (!name.endsWith('/')) list.push({ path: track(name), method, raw, crc, offset, size });
+      p += 46 + len + extra + comment;
+    }
+    if (p !== end) fail();
+    for (const entry of list) {
+      let content = bytes.subarray(entry.offset, entry.offset + entry.size);
+      if (entry.method === 8) content = await inflate(content, 'deflate-raw', entry.raw);
+      if (content.length !== entry.raw || crc32(content) !== entry.crc) fail('checksum');
+      visit(entry.path, content);
+    }
+  }
+  function tar(bytes, visit) {
+    let p = 0,
+      count = 0,
+      nextName = '';
+    const track = pathTracker();
+    while (p + 512 <= bytes.length) {
+      const block = bytes.subarray(p, p + 512);
+      if (block.every((x) => x === 0)) {
+        if (nextName || bytes.subarray(p).some((x) => x !== 0)) fail();
+        return;
+      }
+      if (++count > limits.entries) fail('limit');
+      const field = (from, len) => decode(block.subarray(from, from + len)).split('\0')[0];
+      const octal = (from, len) => {
+        const s = field(from, len).trim();
+        if (!/^[0-7]+$/.test(s)) fail();
+        return parseInt(s, 8);
+      };
+      const sum = block.reduce((s, x, i) => s + (i >= 148 && i < 156 ? 32 : x), 0);
+      if (sum !== octal(148, 8)) fail('checksum');
+      const size = octal(124, 12),
+        flag = field(156, 1);
+      const prefix = field(345, 155),
+        name = field(0, 100);
+      p += 512;
+      if (p + size > bytes.length) fail();
+      const content = bytes.subarray(p, p + size);
+      if (flag === 'L' || flag === 'x') {
+        if (size > 65536) fail('limit');
+        const meta = decode(content);
+        if (flag === 'L') nextName = meta.split('\0')[0];
+        else {
+          const match = meta.match(/(?:^|\n)\d+ path=([^\n]+)\n/);
+          if (match) nextName = match[1];
+          if (/(?:^|\n)\d+ (size|GNU\.sparse\..*)=/.test(meta)) fail('tar-special');
+        }
+      } else {
+        if (!flag || flag === '0')
+          visit(track(nextName || (prefix ? prefix + '/' : '') + name), content);
+        else if (!['1', '2', '5', 'g', 'K'].includes(flag)) fail('tar-special');
+        nextName = '';
+      }
+      p += Math.ceil(size / 512) * 512;
+    }
+    fail();
+  }
+  function type(bytes, name = '') {
+    if (bytes[0] === 80 && bytes[1] === 75 && [3, 5, 7].includes(bytes[2])) return 'ZIP';
+    if (bytes[0] === 31 && bytes[1] === 139) return 'GZIP';
+    if (decode(bytes.subarray(257, 262)) === 'ustar' || /\.tar$/i.test(name)) return 'TAR';
+    return '';
+  }
+  async function inspect(bytes, name, visit) {
+    const format = type(bytes, name);
+    if (bytes.length > limits.file) fail('limit');
+    if (format === 'ZIP') {
+      await zip(bytes, visit);
+      return /\.ipa$/i.test(name) ? 'IPA' : /\.apk$/i.test(name) ? 'APK' : 'ZIP';
+    }
+    if (format === 'TAR') {
+      tar(bytes, visit);
+      return 'TAR';
+    }
+    if (format === 'GZIP') {
+      const unpacked = await inflate(bytes, 'gzip', limits.expanded);
+      if (type(unpacked) === 'TAR' || /\.(?:tgz|tar\.gz)$/i.test(name)) {
+        tar(unpacked, visit);
+        return 'TAR.GZ';
+      }
+      visit(name.replace(/\.gz$/i, ''), unpacked);
+      return 'GZIP';
+    }
+    if (/\.(?:zip|apk|ipa|tar|tgz|gz)$/i.test(name)) fail();
+    visit(name, bytes);
+    return 'binary';
+  }
+  return { limits, inspect, crc32, type };
+});
+</script>
+    <script data-inspector>
+/* One vocabulary for the release picker and the independent binary audit. */
+(function (root, create) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = create();
+  else root.ArchLabels = create();
+})(globalThis, function () {
+  'use strict';
+  const uniq = (values) => [...new Set(values)];
+  const systems = ['windows', 'macos', 'linux', 'android', 'ios', 'freebsd'];
+  const cpus = ['x64', 'arm64', 'x86', 'arm', 'riscv64', 'ppc64le', 'ppc64', 'universal'];
+  const systemsRx = {
+    android: /(?:^|-)(?:android|apk)(?:-|$)/,
+    ios: /(?:^|-)(?:ios|ipa)(?:-|$)/,
+    macos:
+      /(?:^|-)(?:apple-darwin|darwin|mac(?:osx?|os)?|osx|macintosh|dmg|pkg(?!-tar)|macintel)(?:-|$)/,
+    windows:
+      /(?:^|-)(?:windows(?:32|64)?|win(?:32|64)?|winnt|mingw(?:32|64)?|w64|msvc|msi|msix|appx|exe)(?:-|$)/,
+    linux: /(?:^|-)(?:linux(?:32|64)?|ubuntu\d*|debian\d*|fedora\d*|appimage|deb|rpm)(?:-|$)/,
+    freebsd: /(?:^|-)freebsd(?:-|$)/,
+  };
+  function normalize(name) {
+    return name
+      .toLowerCase()
+      .normalize('NFKC')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^|-)(x86-64|amd-?64|x-64|x86-64h|x86-64v[1-4]|x64v[1-4])(?=-|$)/g, '$1x64')
+      .replace(/(^|-)(aarch-?64|arm-?64(?:v8a?|e)?|armv8a?)(?=-|$)/g, '$1arm64')
+      .replace(/(^|-)(armeabi(?:-v7a)?|arm32v7|armhf|armv[5-7][a-z]*|arm-32|arm32)(?=-|$)/g, '$1arm')
+      .replace(/(^|-)(i[3-6]86|386|x86-32|ia32)(?=-|$)/g, '$1x86')
+      .replace(/(^|-)(universal2|universal64)(?=-|$)/g, '$1universal')
+      .replace(/(^|-)(mac-os-x|mac-os)(?=-|$)/g, '$1macos');
+  }
+  function label(name) {
+    const norm = normalize(name),
+      tokens = norm.split('-');
+    let os = systems.filter((k) => systemsRx[k].test(norm));
+    if (os.includes('android') && os.includes('linux') && /linux-android/.test(norm))
+      os = os.filter((x) => x !== 'linux');
+    let arch = cpus.filter((k) => tokens.includes(k));
+    if (!arch.length) {
+      if (/(^|-)(?:win(?:dows)?64|mingw64|linux64|64bit|64-bit)(?:-|$)/.test(norm)) arch = ['x64'];
+      else if (/(^|-)(?:win(?:dows)?32|mingw32|linux32|32bit|32-bit)(?:-|$)/.test(norm)) arch = ['x86'];
+    }
+    if (os[0] === 'macos' && arch.length === 2 && arch.includes('x64') && arch.includes('arm64'))
+      arch = ['universal'];
+    if (!arch.length && os[0] === 'macos') {
+      if (tokens.includes('intel')) arch = ['x64'];
+      if (
+        tokens.includes('applesilicon') ||
+        tokens.includes('silicon') ||
+        (tokens.includes('apple') && tokens.includes('macos'))
+      )
+        arch = ['arm64'];
+    }
+    return {
+      os: os.length === 1 ? os[0] : '',
+      arch: arch.length === 1 ? arch[0] : '',
+      ambiguous: os.length > 1 || arch.length > 1,
+    };
+  }
+  function parseTarget(s) {
+    const [os, arch, extra] = String(s).split('-');
+    if (
+      extra !== undefined ||
+      !systems.includes(os) ||
+      !cpus.includes(arch) ||
+      (arch === 'universal' && os !== 'macos')
+    )
+      throw new Error('target');
+    return { os, arch };
+  }
+  const target = (data) => (data.os && data.arch ? data.os + '-' + data.arch : '');
+  return { uniq, systems, cpus, normalize, label, parseTarget, target };
+});
+</script>
+    <script data-inspector>
+(function (root, create) {
+  'use strict';
+  if (typeof module === 'object' && module.exports)
+    module.exports = create(require('./native.js'), require('./archives.js'), require('./labels.js'));
+  else root.ArchReceipt = create(root.ArchNative, root.ArchArchives, root.ArchLabels);
+})(globalThis, function (native, archives, labels) {
+  'use strict';
+  const { label, parseTarget, target, uniq } = labels;
+  const limits = archives.limits;
+  const knownErrors = [
+    'invalid-header',
+    'bad-archive',
+    'checksum',
+    'path',
+    'duplicate',
+    'limit',
+    'decoder',
+    'zip64',
+    'zip-method',
+    'tar-special',
+  ];
+  const clean = (str) => String(str).replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g, '�');
+  const bare = (path) => clean(path).split(/[\\/]/).pop();
+  const abiNames = {
+    'arm64-v8a': 'arm64',
+    'armeabi-v7a': 'arm',
+    armeabi: 'arm',
+    x86_64: 'x64',
+    x86: 'x86',
+    riscv64: 'riscv64',
+  };
+  function compatible(actual, expected) {
+    return (
+      actual === expected ||
+      (actual === 'elf' && ['linux', 'android'].includes(expected)) ||
+      (actual === 'apple' && ['ios', 'macos'].includes(expected))
+    );
+  }
+  function covers(arches, arch, os) {
+    if (arch === 'universal' && os === 'macos')
+      return arches.includes('arm64') && arches.includes('x64');
+    return arches.includes(arch);
+  }
+  function failed(name, size, issue = 'read') {
+    return {
+      name: bare(name),
+      size,
+      format: '—',
+      label: label(bare(name)),
+      entries: 0,
+      files: [],
+      issues: [issue],
+    };
+  }
+  async function inspect(name, bytes) {
+    name = bare(name);
+    const rec = {
+      name,
+      size: bytes.byteLength,
+      format: '—',
+      label: label(name),
+      entries: 0,
+      files: [],
+      issues: [],
+    };
+    try {
+      rec.format = await archives.inspect(bytes, name, (path, data) => {
+        rec.entries++;
+        if (/^__MACOSX\//.test(path)) return;
+        if (archives.type(data)) {
+          rec.issues.push('nested');
+          return;
+        }
+        const file = native.identify(data);
+        if (!file) return;
+        if (rec.files.length >= limits.native) throw new Error('limit');
+        const abi = path.match(/^lib\/([^/]+)\/[^/]+\.so$/);
+        if (abi && /\.apk$/i.test(name)) {
+          file.abi = abi[1];
+          file.abiCpu = abiNames[file.abi] || '';
+          if (!file.abiCpu || !file.format.startsWith('ELF')) file.warning = 'apk-abi';
+          else if (compatible(file.os, 'android') || file.os === 'linux') file.os = 'android';
+        }
+        if (/^Payload\/[^/]+\.app\//.test(path) && file.os === 'apple') file.os = 'ios';
+        rec.files.push({ path: clean(path), ...file });
+        if (file.warning) rec.issues.push(file.warning);
+      });
+    } catch (e) {
+      rec.issues.push(knownErrors.includes(e.message) ? e.message : 'bad-archive');
+    }
+    rec.issues = uniq(rec.issues);
+    return rec;
+  }
+  function verdict(record, explicit = '') {
+    const { label: hint, issues, files } = record;
+    const forced = explicit ? parseTarget(explicit) : null;
+    const goal = forced || hint;
+    const reply = (status, reason) => ({
+      ...record,
+      explicit,
+      status,
+      reason,
+      expected: target(goal),
+      observed: uniq(files.map((f) => f.os + '-' + (f.arch.join('+') || '?'))),
+      covered: status === 'match' ? covered(files, goal, record.format) : [],
+    });
+    if (issues.some((i) => knownErrors.includes(i) || ['read', 'not-file'].includes(i)))
+      return reply('review', issues[0]);
+    if (hint.ambiguous) return reply('review', 'ambiguous');
+    if (
+      forced &&
+      ((hint.os && hint.os !== forced.os) ||
+        (hint.arch && hint.arch !== forced.arch && hint.arch !== 'universal'))
+    )
+      return reply('mismatch', 'wrong-label');
+    if (!files.length) return reply('review', issues[0] || 'no-native');
+    if (files.some((f) => f.abiCpu && f.arch.length && !f.arch.includes(f.abiCpu)))
+      return reply('mismatch', 'wrong-abi');
+    if (goal.os) {
+      const platforms = files.map((f) => compatible(f.os, goal.os));
+      if (platforms.every((v) => !v) && !files.some((f) => f.warning === 'other-abi'))
+        return reply('mismatch', 'wrong-os');
+      if (platforms.some((v) => !v)) return reply('review', 'mixed-platform');
+    }
+    if (issues.length) return reply('review', issues[0]);
+    if (record.format === 'APK' && files.every((f) => f.abiCpu)) {
+      const arches = uniq(files.flatMap((f) => f.arch));
+      if (goal.arch && goal.arch !== 'universal' && !arches.includes(goal.arch))
+        return reply('mismatch', 'wrong-cpu');
+      if (goal.arch === 'universal') return reply('review', 'universal-apk');
+      return reply('match', 'abi-ok');
+    }
+    if (goal.arch) {
+      const matches = files.map((f) => covers(f.arch, goal.arch, goal.os));
+      if (matches.every((v) => !v)) return reply('mismatch', 'wrong-cpu');
+      if (!matches.every(Boolean)) return reply('review', 'mixed-cpu');
+    }
+    if (!goal.arch || !goal.os) return reply('review', 'unlabelled');
+    if (
+      record.format === 'IPA' &&
+      !files.some((f) => /^Payload\/[^/]+\.app\/[^/]+$/.test(f.path) && f.role === 'program')
+    )
+      return reply('review', 'no-main');
+    if (record.format === 'APK' && !files.every((f) => f.abiCpu)) return reply('review', 'apk-abi');
+    return reply('match', 'headers-ok');
+  }
+  function covered(files, goal, format) {
+    if (format === 'APK') return uniq(files.flatMap((f) => f.arch.map((a) => 'android-' + a)));
+    const result = [target(goal)];
+    if (goal.os === 'macos' && files.every((f) => covers(f.arch, 'universal', 'macos'))) {
+      result.push('macos-arm64', 'macos-x64', 'macos-universal');
+    }
+    return uniq(result.filter(Boolean));
+  }
+  function report(records, expected = []) {
+    const required = uniq(expected.map((t) => target(parseTarget(t))));
+    const coverage = uniq(records.flatMap((x) => x.covered));
+    const missing = required.filter((t) => !coverage.includes(t));
+    const count = { match: 0, review: 0, mismatch: 0 };
+    for (const r of records) count[r.status]++;
+    const ok = records.length > 0 && count.review === 0 && count.mismatch === 0 && !missing.length;
+    return { schema: 'archreceipt/v1', ok, count, required, missing, records };
+  }
+  function markdown(report) {
+    const cell = (s) => clean(s).replace(/[\\`_<>*\[\]()!|&~#]/g, (c) => '&#' + c.charCodeAt(0) + ';');
+    const rows = report.records.map((r) =>
+      [r.name, r.expected || '—', r.observed.join(', ') || '—', r.status, r.reason].map(cell).join(' | ')
+    );
+    return [
+      '# ArchReceipt',
+      '',
+      report.ok ? 'Header checks passed' : 'Review required',
+      '',
+      '| Asset | Expected | Found | Status | Reason |',
+      '|---|---|---|---|---|',
+      ...rows.map((s) => '| ' + s + ' | '),
+      '',
+      'Missing targets  ' + (report.missing.join(', ') || '—'),
+      '',
+      'Checks CPU and executable format only. No execution, trust, signing or compatibility guarantee.',
+      '',
+    ].join('\n');
+  }
+  return { limits, inspect, failed, verdict, report, markdown, ...labels };
+});
+</script>
+    <dialog id="tableDialog" aria-labelledby="tableHeading">
+      <div class="row">
+        <h2 id="tableHeading" data-en="Download table draft">下载表草稿</h2>
+        <button id="closeTable" class="text" data-en="Close">关闭</button>
+      </div>
+      <p
+        class="muted"
+        data-en="Links point to this exact release. Review all entries before publishing. Ambiguous variants and failed local checks have no direct links."
+      >
+        链接固定到当前版本。并列、待确认或本地核对异常的条目不生成直链。发布前请逐项复核。
+      </p>
+      <p id="tableCount"></p>
+      <textarea id="tableBody" readonly spellcheck="false" aria-label="Markdown"></textarea>
+      <div class="actions">
+        <button class="primary" id="copyTable" data-en="Copy Markdown">复制 Markdown</button
+        ><button class="secondary" id="saveTable" data-en="Save .md">下载 .md</button>
+      </div>
+      <p id="copyStatus" role="status" class="muted"></p>
+    </dialog>
+    <script>
+/* Release metadata is untrusted. Never follow API-supplied URLs or render release HTML. */
+(function (root, create) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = create(require('./labels.js'));
+  else root.ArchPicker = create(root.ArchLabels);
+})(globalThis, function (labels) {
+  'use strict';
+  const forbidden = /[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/;
+  function validSegment(s) {
+    return (
+      typeof s === 'string' &&
+      s.length > 0 &&
+      s.length <= 255 &&
+      !forbidden.test(s) &&
+      !/[\\/]/.test(s) &&
+      s !== '.' &&
+      s !== '..'
+    );
+  }
+  function validTag(tag) {
+    return typeof tag === 'string' && tag.length <= 255 && tag.split('/').every(validSegment);
+  }
+  function parseRepo(value) {
+    const raw = String(value).trim();
+    if (raw.length > 700 || forbidden.test(raw) || raw.includes('\\')) throw new Error('address');
+    const match = raw.match(
+      /^(?:https:\/\/(?:www\.)?github\.com\/)?([a-z0-9][a-z0-9-]{0,38})\/([a-z0-9_.-]{1,100})(?:\/releases(?:\/(?:latest|tag\/([^?#]+)))?)?\/?(?:[?#].*)?$/i
+    );
+    if (!match || !validSegment(match[2])) throw new Error('address');
+    let tag = '';
+    try {
+      tag = match[3] ? decodeURIComponent(match[3].replace(/\/$/, '')) : '';
+    } catch {
+      throw new Error('address');
+    }
+    if (tag && !validTag(tag)) throw new Error('address');
+    return { repo: match[1] + '/' + match[2], tag };
+  }
+  function apiUrl(info) {
+    return (
+      'https://api.github.com/repos/' +
+      info.repo +
+      '/releases/' +
+      (info.tag ? 'tags/' + encodeURIComponent(info.tag) : 'latest')
+    );
+  }
+  function makeRelease(repo, tag, assets, origin = 'live') {
+    if (parseRepo(repo).repo !== repo || !validTag(tag) || !Array.isArray(assets))
+      throw new Error('metadata');
+    const prefix = 'https://github.com/' + repo + '/releases/';
+    const safeTag = encodeURIComponent(tag);
+    const list = assets
+      .slice(0, 1000)
+      .filter((x) => x && validSegment(x.name) && (!x.state || x.state === 'uploaded'))
+      .map((a) => ({
+        name: a.name,
+        size: Number.isSafeInteger(a.size) && a.size > 0 ? a.size : 0,
+        digest:
+          typeof a.digest === 'string' && /^sha256:[a-f0-9]{64}$/i.test(a.digest)
+            ? a.digest.slice(7).toLowerCase()
+            : '',
+        href: prefix + 'download/' + safeTag + '/' + encodeURIComponent(a.name),
+      }));
+    return {
+      repo,
+      tag,
+      origin,
+      url: prefix + 'tag/' + safeTag,
+      assets: list,
+      omitted: assets.length - list.length,
+    };
+  }
+  async function fetchRelease(input, signal) {
+    const info = parseRepo(input);
+    const res = await fetch(apiUrl(info), {
+      method: 'GET',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      redirect: 'error',
+      headers: { Accept: 'application/vnd.github+json' },
+      signal,
+    });
+    if (!res.ok)
+      throw new Error(
+        res.status === 404 ? 'not-found' : [403, 429].includes(res.status) ? 'rate' : 'network'
+      );
+    if (Number(res.headers.get('content-length')) > 5 * 1024 * 1024) throw new Error('metadata');
+    const data = await res.json();
+    if (!data || data.draft || (info.tag && data.tag_name !== info.tag)) throw new Error('metadata');
+    return { ...makeRelease(info.repo, data.tag_name, data.assets), prerelease: !!data.prerelease };
+  }
+  function pasted(text) {
+    if (!text || text.length > 1000000) throw new Error('list');
+    const list = [];
+    for (const line of text.split(/\r?\n/)) {
+      let name = line.trim();
+      if (!name || /^source code \((zip|tar\.gz)\)$/i.test(name)) continue;
+      if (/^https:\/\//i.test(name)) {
+        try {
+          name = decodeURIComponent(new URL(name).pathname.split('/').pop());
+        } catch {
+          continue;
+        }
+      }
+      if (validSegment(name)) list.push(name);
+    }
+    if (!list.length || list.length > 1000) throw new Error('list');
+    return {
+      repo: '',
+      tag: '',
+      origin: 'pasted',
+      assets: labels.uniq(list).map((name) => ({ name, size: 0, digest: '', href: '' })),
+    };
+  }
+  function classify(name) {
+    const lower = name.toLowerCase(),
+      norm = labels.normalize(name);
+    const hint = labels.label(name);
+    const suffix = lower.match(/\.(tar\.(gz|xz|bz2|zst)|[a-z0-9]+)$/i)?.[1] || '';
+    const portable = /(^|-)(no-installer|portable|standalone|portableapps)(-|$)/.test(norm);
+    const cli = /(^|-)(?:cli|terminal|headless|command-line)(-|$)|[a-z]cli-/i.test(norm);
+    let kind = 'other';
+    if (
+      /^(?:exe|msi|msix|msixbundle|appx|dmg|pkg|apk|ipa|deb|rpm|appimage|flatpak|flatpakref)$/.test(
+        suffix
+      )
+    )
+      kind = suffix;
+    else if (/^(?:zip|7z|tgz|tar|tar\.(?:gz|xz|bz2|zst))$/.test(suffix)) kind = 'archive';
+    else if (
+      (hint.os === 'linux' || hint.os === 'macos') &&
+      (!suffix || /^(?:bin|run|elf|x64|amd64|arm64|aarch64|linux|macos)$/.test(suffix))
+    )
+      kind = 'binary';
+    let skip = '';
+    if (
+      /(?:\.|^)(?:sha\d+|b2|md5|zsync|sig|gpg|sign|asc|digests?|blockmap|yml|yaml|json|xml|spdx|txt|msixsym|map|pdb|pdf|md|pem|crt|slsa|intoto|sha\d+sum|patch|diff|delta|torr?ent|html?|ddeb|spdx\.json|minisig)$/.test(
+        lower
+      ) ||
+      /(^|-)(?:checksums?|sha\d*(?:-\d+)?sums?|sbom|cosign|attestation|signatures?|provenance|hashes?)(-|$)/.test(
+        norm
+      )
+    )
+      skip = 'metadata';
+    else if (
+      /(^|-)(?:remote-server|sources?|src|sourcecode|debugsymbols|symbols?|pdbs?|dbgsym|dsym[s]?|debuginfo|dbgsym|docs?|sdk|dev|plugins?|updates?|updater|driver|extensions?|patch|delta|resources?|langpacks?|crashpad|locales?)(-|$)/.test(
+        norm
+      ) ||
+      (/(^|-)debug(-|$)/.test(norm) && kind !== 'apk')
+    )
+      skip = 'extra';
+    else if (hint.ambiguous) skip = 'ambiguous';
+    else if (kind === 'other') skip = 'format';
+    return { ...hint, kind, portable, cli, skip, norm, debug: /(^|-)debug(-|$)/.test(norm) };
+  }
+  const prefs = {
+    windows: ['exe', 'msi', 'msix', 'msixbundle', 'appx', 'archive'],
+    macos: ['dmg', 'pkg', 'archive', 'binary'],
+    linux: ['appimage', 'flatpak', 'flatpakref', 'archive', 'binary', 'deb', 'rpm'],
+    android: ['apk'],
+    ios: ['ipa'],
+    freebsd: ['archive', 'binary'],
+  };
+  function rank(asset, device) {
+    const h = classify(asset.name);
+    const { os, arch, mode = 'auto' } = device;
+    const result = (reason, score = -100, notes = []) => ({ asset, ...h, reason, score, notes });
+    if (h.skip) return result(h.skip);
+    if (h.os && h.os !== os) return result('other-os');
+    if (!h.os) return result('no-os');
+    if (!prefs[os]?.includes(h.kind)) return result('format');
+    const universal = h.arch === 'universal' && ['macos', 'android'].includes(os);
+    if (arch && h.arch && !universal && h.arch !== arch) return result('other-cpu');
+    if (mode === 'portable' && !h.portable && h.kind !== 'archive' && h.kind !== 'appimage')
+      return result('preference');
+    if (['deb', 'rpm', 'appimage', 'archive', 'msi', 'dmg', 'exe'].includes(mode) && mode !== h.kind)
+      return result('preference');
+    if (mode === 'cli' && !h.cli) return result('preference');
+    const foss = /(^|-)foss(-|$)/.test(h.norm);
+    if ((mode === 'foss' && !foss) || (mode === 'standard' && foss)) return result('preference');
+    if (!arch && !universal) return result('choose-cpu', -10);
+    const notes = [];
+    if (h.debug) notes.push('debug');
+    if (foss) notes.push('foss');
+    if (h.cli) notes.push('cli');
+    if (os === 'ios') notes.push('ios');
+    if (h.kind === 'archive') notes.push('archive');
+    if (/(-musl|^musl)/.test(h.norm)) notes.push('musl');
+    if (!h.arch) notes.push('no-cpu');
+    if (os === 'linux' && mode === 'auto' && ['deb', 'rpm'].includes(h.kind)) notes.push('distro');
+    if (os === 'windows' && h.kind === 'exe' && !/(^|-)(?:install(?:er)?|setup)(-|$)/.test(h.norm))
+      notes.push('exe');
+    let score = 90 - prefs[os].indexOf(h.kind) * 4;
+    if (universal) score -= 2;
+    if (!h.arch) score -= 32;
+    if (h.portable) score += mode === 'portable' ? 12 : -7;
+    if (mode !== 'cli' && h.cli) score -= 38;
+    if (h.debug) score -= 12;
+    if (notes.includes('musl')) score -= 4;
+    if (/(^|-)(?:legacy|minimalist|lite|qt5|suse|headless|deprecated|old)(-|$)/.test(h.norm)) score -= 8;
+    if (/(^|-)(?:installer|setup)(-|$)/.test(h.norm) && !h.portable && mode === 'auto') score += 2;
+    return result(!h.arch ? 'no-cpu' : universal ? 'universal' : 'candidate', Math.max(1, score), notes);
+  }
+  function recommend(release, device) {
+    const rows = release.assets.map((a) => rank(a, device)).sort((a, b) => b.score - a.score);
+    const candidates = rows.filter((r) => r.score > 0);
+    const lead = candidates[0];
+    const tie = candidates.length > 1 && candidates[1].score === lead.score;
+    const state = !lead
+      ? rows.some((x) => x.reason === 'choose-cpu')
+        ? 'need-cpu'
+        : 'none'
+      : tie
+        ? 'tie'
+        : !lead.arch || lead.notes.some((n) => ['distro', 'debug'].includes(n))
+          ? 'check'
+          : 'pick';
+    return { rows, candidates, state, lead, tie, excluded: rows.length - candidates.length };
+  }
+  return { parseRepo, apiUrl, makeRelease, fetchRelease, pasted, classify, rank, recommend };
+});
+</script>
+    <script>
+/* Prepare a reviewable, pinned download table. Never publish automatically. */
+(function (root, create) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = create(require('./picker.js'));
+  else root.ArchTable = create(root.ArchPicker);
+})(globalThis, function (picker) {
+  'use strict';
+  const profiles = [
+    ['windows', 'x64', 'auto', 'Windows x64'],
+    ['windows', 'arm64', 'auto', 'Windows ARM64'],
+    ['windows', 'x86', 'auto', 'Windows x86'],
+    ['macos', 'arm64', 'auto', 'macOS · Apple Silicon'],
+    ['macos', 'x64', 'auto', 'macOS · Intel'],
+    ['linux', 'x64', 'auto', 'Linux x64'],
+    ['linux', 'arm64', 'auto', 'Linux ARM64'],
+    ['linux', 'x64', 'deb', 'Debian / Ubuntu x64'],
+    ['linux', 'arm64', 'deb', 'Debian / Ubuntu ARM64'],
+    ['linux', 'x64', 'rpm', 'Fedora / RHEL x64'],
+    ['linux', 'arm64', 'rpm', 'Fedora / RHEL ARM64'],
+    ['android', 'arm64', 'auto', 'Android arm64-v8a'],
+    ['android', 'arm', 'auto', 'Android armeabi-v7a'],
+    ['android', 'x64', 'auto', 'Android x86_64'],
+    ['ios', 'arm64', 'auto', 'iOS ARM64'],
+  ];
+  const cell = (s) => String(s).replace(/[\\`_<>*\[\]()!|&~#@]/g, (c) => '&#' + c.charCodeAt(0) + ';');
+  const link = (s) => s.replace(/[()'!*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  function table(release, records = [], en = false) {
+    const tr = (zh, english) => (en ? english : zh);
+    if (!release?.repo) throw new Error('public-release-only');
+    const safe = picker.makeRelease(release.repo, release.tag, release.assets);
+    const project = release.repo + ' ' + release.tag;
+    const items = [];
+    for (const [os, arch, mode, title] of profiles) {
+      const { state, lead } = picker.recommend(release, { os, arch, mode });
+      if (!lead) continue;
+      // Do not turn one unlabelled EXE into three apparent CPU recommendations.
+      if (!lead.arch || state !== 'pick') {
+        const group = title.split(' ')[0];
+        if (!items.some((r) => r.platform === group && r.manual))
+          items.push({
+            platform: group,
+            manual: true,
+            note:
+              state === 'tie'
+                ? tr('同级变体，请查看说明', 'Choose an edition in release notes')
+                : tr('请核对架构和版本说明', 'Check CPU and release notes'),
+          });
+        continue;
+      }
+      const asset = lead.asset;
+      const target = safe.assets.find((a) => a.name === asset.name);
+      if (!target) continue;
+      const checks = records.filter(
+        (r) =>
+          (r.reference?.project === project && r.reference.name === asset.name) ||
+          (!r.reference && r.name === asset.name)
+      );
+      const problem = checks.some((r) => r.status !== 'match' || r.digestCheck === 'mismatch');
+      const verified = checks.some(
+        (r) => r.status === 'match' && r.digestCheck === 'match' && r.sha256 === asset.digest
+      );
+      const special = release.prerelease || lead.notes.some((n) => ['ios', 'musl', 'cli'].includes(n));
+      if (problem || special) {
+        items.push({
+          platform: title,
+          manual: true,
+          note: problem
+            ? tr('本地检查未通过，请复核', 'Local check inconclusive or failed')
+            : tr('有额外运行条件，需复核', 'Review additional requirements'),
+        });
+        continue;
+      }
+      items.push({
+        platform: title,
+        manual: false,
+        asset: asset.name,
+        url: target.href,
+        note: verified
+          ? tr('已核对程序头和 SHA-256', 'Header and SHA-256 checked')
+          : tr('按文件名筛选', 'Filename match'),
+      });
+    }
+    const lines = [
+      '## ' + tr('下载', 'Downloads') + ' · ' + cell(release.tag),
+      '',
+      '[' +
+        cell(release.repo) +
+        ' · ' +
+        tr('查看完整发布说明', 'Full release notes') +
+        '](' +
+        link(safe.url) +
+        ')',
+      '',
+    ];
+    if (release.origin === 'sample')
+      lines.push('> ' + tr('示例快照，仅用于演示。', 'Example snapshot for demonstration.'), '');
+    if (release.prerelease) lines.push('> ' + tr('预发布版本。', 'Pre-release build.'), '');
+    if (items.length) {
+      lines.push(tr('| 平台 | 下载 | 核对状态 |', '| Platform | Download | Check |'), '|---|---|---|');
+      for (const item of items) {
+        const file = item.manual ? '—' : '[' + cell(item.asset) + '](' + link(item.url) + ')';
+        lines.push('| ' + item.platform + ' | ' + file + ' | ' + item.note + ' |');
+      }
+    } else
+      lines.push(
+        tr('没有明确候选，请参考完整发布说明。', 'No supported matches. See the full release notes.')
+      );
+    lines.push(
+      '',
+      tr(
+        '请在安装前确认系统要求。文件名无法证明包内架构。',
+        'Check system requirements before installing. Filenames cannot prove native architecture.'
+      ),
+      ''
+    );
+    return { items, markdown: lines.join('\n') };
+  }
+  return { table };
+});
+</script>
+    <script>
+/* Public attachment metadata only. Captured on 2026-12-29. */
+globalThis.ArchSamples = {
+  'localsend/localsend': {
+    tag: 'v1.19.1',
+    assets: [
+      {
+        name: 'LocalSend-1.19.1-android-arm32v7.apk',
+        size: 39654267,
+        digest: 'sha256:a58b36731b6a93b33c25519dfc3843b30a6c84ea49c0867f4fbfde759e122354',
+      },
+      {
+        name: 'LocalSend-1.19.1-android-arm64v8.apk',
+        size: 46890169,
+        digest: 'sha256:9e392521bab55d38a893b506da66700a5712b874fea63182932ed0b8aa8ccf2d',
+      },
+      {
+        name: 'LocalSend-1.19.1-android-google-play.apk',
+        size: 129141027,
+        digest: 'sha256:3ea72a4b691bd0feb576d010541b82300547673e0ac854e6f5d20a906e123060',
+      },
+      {
+        name: 'LocalSend-1.19.1-android-x64.apk',
+        size: 49180014,
+        digest: 'sha256:137205a00e0b4fe73886f6e1e4bbb5d5569786020f042568e0df0a541f69631a',
+      },
+      {
+        name: 'LocalSend-1.19.1-linux-arm-64.deb',
+        size: 24645086,
+        digest: 'sha256:de0d03fa5d00d2769009cb9f5457e25bb5268b4ba721cb55327ba965184d6095',
+      },
+      {
+        name: 'LocalSend-1.19.1-linux-arm-64.tar.gz',
+        size: 32320770,
+        digest: 'sha256:1a264c9a762c039803fbf422f57a93448cc4ebf0a58a69dda87e652de6bf34d0',
+      },
+      {
+        name: 'LocalSend-1.19.1-linux-x86-64.AppImage',
+        size: 61809856,
+        digest: 'sha256:4759ffbe0e6bfe126ff27025b151a803333ed05afe97a9407b5457812a6800ff',
+      },
+      {
+        name: 'LocalSend-1.19.1-linux-x86-64.AppImage.zsync',
+        size: 211514,
+        digest: 'sha256:bdaf006da1dc06b8aa645997fea22848eee08e4a8b6bcfcc4356e379df894983',
+      },
+      {
+        name: 'LocalSend-1.19.1-linux-x86-64.deb',
+        size: 24667436,
+        digest: 'sha256:18b5973b332144b75470f1a28d51321da33ba698e286211226fe5278a0181ef8',
+      },
+      {
+        name: 'LocalSend-1.19.1-linux-x86-64.rpm',
+        size: 18208976,
+        digest: 'sha256:ce972dd8044437a3f88f3832babdf8a30eac219ee6d7aebd7fcb27a2be8ba606',
+      },
+      {
+        name: 'LocalSend-1.19.1-linux-x86-64.tar.gz',
+        size: 31997726,
+        digest: 'sha256:da61fe11af4ce680082206cd8b59dcad214a960dd2336956fea04a7145b8a28e',
+      },
+      {
+        name: 'LocalSend-1.19.1-windows-arm-64.zip',
+        size: 24574486,
+        digest: 'sha256:f9b7e17bb06e2e07a44fb7353ca71c4aa0cb3d466948c17a144e90f5bae45443',
+      },
+      {
+        name: 'LocalSend-1.19.1-windows-x86-64.exe',
+        size: 19942288,
+        digest: 'sha256:3769facc20090100b40b68836d8dee24fb4a7d5321124af6aad2281f483df98a',
+      },
+      {
+        name: 'LocalSend-1.19.1-windows-x86-64.zip',
+        size: 26125828,
+        digest: 'sha256:d1053adabb90d8bf957506edb6579be72470fd9fded855b12fa5d06b59994250',
+      },
+      {
+        name: 'LocalSend-1.19.1.dmg',
+        size: 52946666,
+        digest: 'sha256:92e70bef9a521623de8e2575fe2f2092e72e72fa7c5482b8b4db3ce6a6649b8c',
+      },
+      {
+        name: 'LocalSend-CLI-1.19.1-linux-arm-64-musl.tar.gz',
+        size: 4732513,
+        digest: 'sha256:5f491756789930a2609ee57001dfc71947af565d8afdbb5582c05e62049257fb',
+      },
+      {
+        name: 'LocalSend-CLI-1.19.1-linux-arm-64.tar.gz',
+        size: 4671158,
+        digest: 'sha256:2f472d5da0fe2cf941503506e687d5e6dcd02bd315265506e925ac5a86a2ba65',
+      },
+      {
+        name: 'LocalSend-CLI-1.19.1-linux-x86-64-musl.tar.gz',
+        size: 4830239,
+        digest: 'sha256:62a1d957737e3fbaad5dfdff9d8c527f09e05c1164a185cdaa61b8c2602ededa',
+      },
+      {
+        name: 'LocalSend-CLI-1.19.1-linux-x86-64.tar.gz',
+        size: 4790362,
+        digest: 'sha256:25c1c91cfb2f13cbe316441f087887174dad9891975d4005306af12461d590b2',
+      },
+      {
+        name: 'LocalSend-CLI-1.19.1-macos-arm-64.tar.gz',
+        size: 4149129,
+        digest: 'sha256:d8f7c6d2c37d0be31b62778f134b90a79ce7390d58c773f44ba0e87dc9295178',
+      },
+      {
+        name: 'LocalSend-CLI-1.19.1-macos-x86-64.tar.gz',
+        size: 4436217,
+        digest: 'sha256:94cead8385fc5c9a059e738ce79929ecf304378b42d8eab7ebb3b90082f43acf',
+      },
+      {
+        name: 'LocalSend-CLI-1.19.1-windows-arm-64.exe',
+        size: 8377568,
+        digest: 'sha256:0ef78ddae4d5e10f135a04110791c1dca9ed600f1f09b91f800f05ca13bf7ca3',
+      },
+      {
+        name: 'LocalSend-CLI-1.19.1-windows-x86-64.exe',
+        size: 9809640,
+        digest: 'sha256:c71f51513174a3063fc29ad442b644816636131ac00ab0adb85beae131994c45',
+      },
+    ],
+  },
+  'obsproject/obs-studio': {
+    tag: '33.0.3',
+    assets: [
+      {
+        name: 'OBS-Studio-33.0.3-macOS-Apple-dSYMs.tar.xz',
+        size: 39300540,
+        digest: 'sha256:df085a33a9fbc20a66ef15896d06bdd8dcbc3104a241f1646041cfb60882d1d9',
+      },
+      {
+        name: 'OBS-Studio-33.0.3-macOS-Apple.dmg',
+        size: 209590030,
+        digest: 'sha256:92212873b6f84c54285203cac3f846590ac00dfad76b312cf266100ff5edf0c8',
+      },
+      {
+        name: 'OBS-Studio-33.0.3-macOS-Intel-dSYMs.tar.xz',
+        size: 39998308,
+        digest: 'sha256:058fecb411607520a3ae0e7c25fd26d593ad2f687e34f17c7da8b24abae12e69',
+      },
+      {
+        name: 'OBS-Studio-33.0.3-macOS-Intel.dmg',
+        size: 221815078,
+        digest: 'sha256:45269723d1265563524cb3d635fe090a0b0e1104e3a2eb02ee5355bd16742903',
+      },
+      {
+        name: 'OBS-Studio-33.0.3-Sources.tar.gz',
+        size: 16727001,
+        digest: 'sha256:784879e4ce0c5cc69a34bb6ae0ed7f0a7c5fad59950ba04c3b43614f1df41a0c',
+      },
+      {
+        name: 'OBS-Studio-33.0.3-Ubuntu-26.04-x86_64-dbsym.ddeb',
+        size: 382256580,
+        digest: 'sha256:ec40979911d648826acd5ee1beb26db143b63516a65ed18bf063c437e2d96f5e',
+      },
+      {
+        name: 'OBS-Studio-33.0.3-Ubuntu-26.04-x86_64.deb',
+        size: 159285850,
+        digest: 'sha256:5056f517efafcf720047fb3848e5c04398ddbd9caea548f5e2024ed32c97689a',
+      },
+      {
+        name: 'OBS-Studio-33.0.3-Windows-arm64-PDBs.zip',
+        size: 59936488,
+        digest: 'sha256:899aa95a4bab116e50fe260435cec3dc630db84a7d42289e705fa9e355e5b5f6',
+      },
+      {
+        name: 'OBS-Studio-33.0.3-Windows-arm64.zip',
+        size: 210119591,
+        digest: 'sha256:be4796536a182f2c04c719b6edd7aa704ea4c083d5e511913d380ccfea00facf',
+      },
+      {
+        name: 'OBS-Studio-33.0.3-Windows-x64-Installer.exe',
+        size: 193809816,
+        digest: 'sha256:700be33c01468c2a1e43820bbcc49ba914f570f0f82250022bb680fba43b2a67',
+      },
+      {
+        name: 'OBS-Studio-33.0.3-Windows-x64-PDBs.zip',
+        size: 64725662,
+        digest: 'sha256:2c1a97efd63c78f5e1b7313bd4700d64242d4a06473945952c2429ebe5136463',
+      },
+      {
+        name: 'OBS-Studio-33.0.3-Windows-x64.zip',
+        size: 235774237,
+        digest: 'sha256:18a68c325adbda6f6082d5281021a8d1e35a6432842800618e8690b71925c107',
+      },
+    ],
+  },
+  'cli/cli': {
+    tag: 'v2.108.0',
+    assets: [
+      {
+        name: 'gh_2.108.0_checksums.txt',
+        size: 1971,
+        digest: 'sha256:4fd0bf8b248d6a2c9f8a2701af24241e577d0995c5bba6cdcc2e4cf81ed13cac',
+      },
+      {
+        name: 'gh_2.108.0_linux_386.deb',
+        size: 14366756,
+        digest: 'sha256:12bccbf21c9e85fc4a291a1cc701b875534f460433197ef4aa7924cfbe2d7554',
+      },
+      {
+        name: 'gh_2.108.0_linux_386.rpm',
+        size: 14879398,
+        digest: 'sha256:10dfcb7c4e9a608ac78e2cbab968987dd3b4bc3dba672405a17ac4cf296ad96e',
+      },
+      {
+        name: 'gh_2.108.0_linux_386.tar.gz',
+        size: 14306809,
+        digest: 'sha256:d49bb99ea094b012a1581b318b393c405cca8ff6e3b7f062cfe5678b8bd7ecaf',
+      },
+      {
+        name: 'gh_2.108.0_linux_amd64.deb',
+        size: 15327042,
+        digest: 'sha256:76a64c047e63e296c7dc193ec56918dd852b6da8f1dbeeab5e60eb1faed01b7f',
+      },
+      {
+        name: 'gh_2.108.0_linux_amd64.rpm',
+        size: 15902225,
+        digest: 'sha256:bad80687c1da7ef3b72c1e5e1dfec110c2aa45bef43c68f888465ee7c191ac80',
+      },
+      {
+        name: 'gh_2.108.0_linux_amd64.tar.gz',
+        size: 15257291,
+        digest: 'sha256:09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e',
+      },
+      {
+        name: 'gh_2.108.0_linux_arm64.deb',
+        size: 13929354,
+        digest: 'sha256:dc79baf37de1cd59e48ea51176ab2e2f86822da14fc1f7aec7a9c5f6792843ac',
+      },
+      {
+        name: 'gh_2.108.0_linux_arm64.rpm',
+        size: 14408339,
+        digest: 'sha256:34dc7da5571fb62d2f020126816494cd85bb846509b0fccd6938fc8bfb4ac4e9',
+      },
+      {
+        name: 'gh_2.108.0_linux_arm64.tar.gz',
+        size: 13866349,
+        digest: 'sha256:46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02',
+      },
+      {
+        name: 'gh_2.108.0_linux_armv6.deb',
+        size: 14491708,
+        digest: 'sha256:5260581d82409079b77fbd6dfb16e31566f57079fc7959cd0be27e915d2f357e',
+      },
+      {
+        name: 'gh_2.108.0_linux_armv6.rpm',
+        size: 15002609,
+        digest: 'sha256:e81b366d588bd1dbd27b322f3c188c3832f1c768614eb64bfa6f8c0e86ffbe7e',
+      },
+      {
+        name: 'gh_2.108.0_linux_armv6.tar.gz',
+        size: 14437557,
+        digest: 'sha256:f29480e946c6db6033b9da3ef9e335a123047db7f8b5093b01a742801d876460',
+      },
+      {
+        name: 'gh_2.108.0_macOS_amd64.zip',
+        size: 15944025,
+        digest: 'sha256:6cbee34b495083414c5d24539741b1cd0628ac96f8ee1007ca205f1a4a3f50c4',
+      },
+      {
+        name: 'gh_2.108.0_macOS_arm64.zip',
+        size: 14320655,
+        digest: 'sha256:1d64e18a3b08c9c22109179b4c7e71efee59851afdcf36a67f0dbedbb77dc509',
+      },
+      {
+        name: 'gh_2.108.0_macOS_universal.pkg',
+        size: 29309884,
+        digest: 'sha256:920cd3e771c54a1feebf0e86efd6ed2cec32de72fe6a71d9fcf8a4a5ae2a3ada',
+      },
+      {
+        name: 'gh_2.108.0_windows_386.msi',
+        size: 15044608,
+        digest: 'sha256:fec32102e173bb24457648a928e3bd74b1a60cbe26963777991de3d3224deefc',
+      },
+      {
+        name: 'gh_2.108.0_windows_386.zip',
+        size: 14762012,
+        digest: 'sha256:98b271472aad678952b86dae3dc9a564b0f9699e1d9d43f48977e35c8407f47d',
+      },
+      {
+        name: 'gh_2.108.0_windows_amd64.msi',
+        size: 15667200,
+        digest: 'sha256:1b2c948f86d2735862ba60198e206139b8e1ddfe26e88f14d8278da8495dfa5c',
+      },
+      {
+        name: 'gh_2.108.0_windows_amd64.zip',
+        size: 15420133,
+        digest: 'sha256:fbf16c540c4c167fd0b55da15e52cd62ee47a36bdb54e3092583699eff301ef7',
+      },
+      {
+        name: 'gh_2.108.0_windows_arm64.msi',
+        size: 14032896,
+        digest: 'sha256:024b247ddbd39e8e3b565db15eff251ef6e575a2d2b3ef3520fdcb8c104c2d70',
+      },
+      {
+        name: 'gh_2.108.0_windows_arm64.zip',
+        size: 13839077,
+        digest: 'sha256:b5c83ab9c836e89ebbe779902495565903b9eddf98688c7bf4af8898693c087e',
+      },
+    ],
+  },
+  'termux/termux-app': {
+    tag: 'v0.118.3',
+    assets: [
+      {
+        name: 'termux-app_v0.118.3+github-debug_arm64-v8a.apk',
+        size: 35106607,
+        digest: null,
+      },
+      {
+        name: 'termux-app_v0.118.3+github-debug_armeabi-v7a.apk',
+        size: 32250911,
+        digest: null,
+      },
+      {
+        name: 'termux-app_v0.118.3+github-debug_sha256sums',
+        size: 558,
+        digest: null,
+      },
+      {
+        name: 'termux-app_v0.118.3+github-debug_universal.apk',
+        size: 117775723,
+        digest: null,
+      },
+      {
+        name: 'termux-app_v0.118.3+github-debug_x86.apk',
+        size: 34345191,
+        digest: null,
+      },
+      {
+        name: 'termux-app_v0.118.3+github-debug_x86_64.apk',
+        size: 35189933,
+        digest: null,
+      },
+    ],
+  },
+  'Flow-Tube/Flow': {
+    tag: 'v2.2.1',
+    assets: [
+      {
+        name: 'checksums.txt',
+        size: 509,
+        digest: 'sha256:b1ed334473b7ae431bcdcbd2d5e279fea69f68112754f810b4c13467be08e061',
+      },
+      {
+        name: 'flow-arm64-v8a.apk',
+        size: 17613193,
+        digest: 'sha256:f9005ebb432b654ddfd245e536888d7aa2de34e615fccd9a162f8179b4cf0f63',
+      },
+      {
+        name: 'flow-armeabi-v7a.apk',
+        size: 16595959,
+        digest: 'sha256:d5795e8721e26f2a7e9aa9d0af720843928430d8a1cc5e6755167d65fb02d18f',
+      },
+      {
+        name: 'flow-foss-arm64-v8a.apk',
+        size: 17021803,
+        digest: 'sha256:2e70e8df44a0975e39f1fd3959926578b2b92c604b714b97e5e0b6d7ef69eaeb',
+      },
+      {
+        name: 'flow-foss-armeabi-v7a.apk',
+        size: 16004569,
+        digest: 'sha256:efdb2cdf47b3d97a4093c9dea47609598381a8b1ca5354de0eec218d1828afe0',
+      },
+      {
+        name: 'flow-foss.apk',
+        size: 25182306,
+        digest: 'sha256:1269d09ad51d4374e2c9a1c3251364766357a1246e11a039f68bb8132f3b04d5',
+      },
+      {
+        name: 'flow.apk',
+        size: 25773696,
+        digest: 'sha256:32ffe97896ad800105d9b97aeb0b25486d44127042cf85e955d43d3b67020b4e',
+      },
+    ],
+  },
+};
+</script>
+    <script>
+/* Inert header fixtures. They have no code sections and cannot run. */
+(function (root, create) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = create(require('./archives.js'));
+  else root.ArchFixtures = create(root.ArchArchives);
+})(globalThis, function (archive) {
+  'use strict';
+  const encode = (s) => new TextEncoder().encode(s);
+  function elf(machine = 62, kind = 2, little = true) {
+    const bytes = new Uint8Array(64),
+      d = new DataView(bytes.buffer);
+    bytes.set([0x7f, 69, 76, 70, [3, 40].includes(machine) ? 1 : 2, little ? 1 : 2, 1, 0]);
+    d.setUint16(16, kind, little);
+    d.setUint16(18, machine, little);
+    d.setUint32(20, 1, little);
+    return bytes;
+  }
+  function mach(machine = 0x100000c, platform = 1) {
+    const bytes = new Uint8Array(56),
+      d = new DataView(bytes.buffer);
+    d.setUint32(0, 0xfeedfacf, true);
+    d.setUint32(4, machine, true);
+    d.setUint32(12, 2, true);
+    d.setUint32(16, 1, true);
+    d.setUint32(20, 24, true);
+    d.setUint32(32, 0x32, true);
+    d.setUint32(36, 24, true);
+    d.setUint32(40, platform, true);
+    return bytes;
+  }
+  function zip(entries) {
+    const names = entries.map((e) => encode(e[0]));
+    const payload = entries.reduce((n, entry, i) => n + entry[1].length + 30 + names[i].length, 0);
+    const end = payload + names.reduce((n, name) => n + 46 + name.length, 0);
+    const bytes = new Uint8Array(end + 22),
+      view = new DataView(bytes.buffer);
+    const w = (p, v) => view.setUint16(p, v, true),
+      l = (p, v) => view.setUint32(p, v, true);
+    let p = 0,
+      q = payload;
+    entries.forEach((entry, i) => {
+      const name = names[i],
+        data = entry[1],
+        crc = archive.crc32(data);
+      l(p, 0x04034b50);
+      w(p + 4, 20);
+      w(p + 6, 2048);
+      l(p + 14, crc);
+      l(p + 18, data.length);
+      l(p + 22, data.length);
+      w(p + 26, name.length);
+      bytes.set(name, p + 30);
+      bytes.set(data, p + 30 + name.length);
+      l(q, 0x02014b50);
+      w(q + 4, 20);
+      w(q + 6, 20);
+      w(q + 8, 2048);
+      l(q + 16, crc);
+      l(q + 20, data.length);
+      l(q + 24, data.length);
+      w(q + 28, name.length);
+      l(q + 42, p);
+      bytes.set(name, q + 46);
+      p += 30 + name.length + data.length;
+      q += 46 + name.length;
+    });
+    l(end, 0x06054b50);
+    w(end + 8, entries.length);
+    w(end + 10, entries.length);
+    l(end + 12, end - payload);
+    l(end + 16, payload);
+    return bytes;
+  }
+  function demo() {
+    return [
+      ['relay-darwin-x86_64.zip', mach()],
+      ['relay-linux-arm64.zip', elf()],
+      ['relay-darwin-arm64.zip', mach()],
+      ['relay-linux-x86_64.zip', elf()],
+    ].map(([name, data]) => ({
+      name,
+      bytes: zip([
+        ['bin/relay', data],
+        ['README.txt', encode('Synthetic fixture')],
+      ]),
+    }));
+  }
+  return { elf, mach, zip, demo };
+});
+</script>
+    <script>
+/* The portable HTML never connects to a localhost helper. Only the embedded desktop UI is activated. */
+(function (global) {
+  'use strict';
+  function parseLink(value, picker) {
+    const raw = String(value).trim(),
+      m = raw.match(
+        /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\/download\/([^/?#]+)\/([^/?#]+)(?:[?#].*)?$/i
+      );
+    if (!m) return { ...picker.parseRepo(raw), name: '' };
+    let name = '';
+    try {
+      name = decodeURIComponent(m[3]);
+    } catch {
+      throw new Error('address');
+    }
+    if (!name || name === '.' || name === '..' || /[\\/\0-\x1f\x7f]/.test(name))
+      throw new Error('address');
+    return { ...picker.parseRepo(m[1] + '/releases/tag/' + m[2]), name };
+  }
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { parseLink };
+    return;
+  }
+  if (
+    !document.querySelector('meta[name="arch-desktop"]') ||
+    location.hostname !== '127.0.0.1' ||
+    location.protocol !== 'http:'
+  )
+    return;
+  global.ArchDownload = ({ $, tr, esc, size, P }) => {
+    const sessionKey = 'archreceipt-session';
+    let key = new URLSearchParams(location.hash.slice(1)).get('session');
+    try {
+      if (key) {
+        sessionStorage.setItem(sessionKey, key);
+        history.replaceState(null, '', '/');
+      } else key = sessionStorage.getItem(sessionKey);
+    } catch {}
+    $('transfer').hidden = $('networkJump').hidden = false;
+    $('downloadHint').hidden = true;
+    $('quickPing').hidden = false;
+    let preferredWorkers = '4';
+    $('workers').onchange = () => {
+      preferredWorkers = $('workers').value;
+    };
+    let release,
+      selection,
+      current = '',
+      pending = false,
+      probeBusy = false,
+      measurements = [],
+      timer = null,
+      job = null,
+      rate = 0,
+      last,
+      plan,
+      probeVersion = 0,
+      ready = false;
+    const text = (id, content) => {
+      $(id).textContent = content;
+    };
+    const errors = {
+      session: [
+        '从桌面程序窗口重新打开本机链接。',
+        'Reopen the private link shown in the desktop console.',
+      ],
+      network: [
+        '无法连接。检查发布链接、代理和 hosts，或重新打开桌面程序。',
+        'Connection failed. Check your link, proxy, hosts or desktop app.',
+      ],
+      'not-found': ['找不到公开发布版。', 'Public release not found.'],
+      address: ['请粘贴公开 GitHub 发布页或附件链接。', 'Paste a public GitHub release or asset URL.'],
+      metadata: ['发布清单格式无效。', 'Invalid release metadata.'],
+      rate: ['GitHub 暂时限制请求，请稍后再试。', 'GitHub rate limit reached. Try later.'],
+      changed: [
+        '官方附件已变化，请重新读取发布页。',
+        'The release asset changed. Fetch the release again.',
+      ],
+      filename: ['文件名不能安全保存到本机。', 'Cannot safely save this filename.'],
+      size: ['支持大于零且不超过 64 GiB 的文件。', 'Files must be non-empty and at most 64 GiB.'],
+      proxy: [
+        '请填写带端口的 HTTP、HTTPS 或 SOCKS5 代理地址。',
+        'Enter an HTTP, HTTPS or SOCKS5 proxy with a port.',
+      ],
+      mapping: [
+        '请选择 GitHub 域名并填写可信的公网 IP。',
+        'Specify a GitHub domain and a trusted public IP.',
+      ],
+      consent: ['请先允许第三方镜像。', 'Enable third-party mirrors first.'],
+      unsigned: ['没有官方 SHA-256，只能从 GitHub 下载。', 'No official SHA-256. Use GitHub directly.'],
+      timeout: ['连接超时，请重试或切换线路。', 'Timed out. Retry or switch routes.'],
+      unreachable: ['测速均未成功，请检查网络设置。', 'No routes responded. Check your connection.'],
+      response: ['返回的文件大小或分段范围异常。', 'Unexpected file size or byte range.'],
+      redirect: ['下载跳转到了未经允许的域名，已停止。', 'Redirect to an unapproved domain blocked.'],
+      incomplete: ['传输中断，可重试下载。', 'Incomplete transfer. Retry the download.'],
+      checksum: [
+        'SHA-256 与官方记录不符。未发布文件，已清除分块，请换线路重试。',
+        'SHA-256 mismatch. File withheld and parts discarded. Switch routes.',
+      ],
+      busy: ['有任务正在运行，请稍后重试。', 'A task is running. Retry shortly.'],
+      disk: [
+        '本地读写失败，请检查下载目录权限和剩余空间。',
+        'Check download directory permissions and available space.',
+      ],
+      publish: [
+        '无法安全保存成品，请用支持硬链接的本地目录。',
+        'Use a local download folder that supports hard links.',
+      ],
+      folder: ['无法打开目录，请使用显示的文件路径。', 'Use the displayed path to open the folder.'],
+      'hosts-format': ['无法安全读取系统 hosts 文件。', 'Cannot safely read the system hosts file.'],
+      'hosts-edited': [
+        '助手管理区已被外部修改，拒绝覆盖。',
+        'The managed section was edited elsewhere. No changes made.',
+      ],
+      'hosts-conflict': [
+        '系统已有这个域名的映射，拒绝覆盖。',
+        'This domain already has an entry. No changes made.',
+      ],
+      'hosts-permission': [
+        '需要管理员权限。请检查授权，或在终端运行预览中的命令。',
+        'Admin rights required. Check consent or run the previewed command.',
+      ],
+      'hosts-write': [
+        '系统写入失败，请检查权限后重新预览。',
+        'System write failed. Check permissions and preview again.',
+      ],
+      stale: ['hosts 或输入已变化，请重新预览。', 'The file or input changed. Preview again.'],
+    };
+    const message = (code) => tr(...(errors[code] || errors.network));
+    function notice(t = '', bad = false) {
+      $('transferStatus').hidden = !t;
+      text('transferStatus', t);
+      $('transferStatus').className = bad ? 'note alert' : 'note';
+    }
+    async function post(action, body = {}, signal) {
+      if (!key) throw new Error('session');
+      const r = await fetch('/api/' + action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-ArchReceipt': key },
+        body: JSON.stringify(body),
+        signal,
+        credentials: 'omit',
+        redirect: 'error',
+        referrerPolicy: 'no-referrer',
+        cache: 'no-store',
+      });
+      if (r.status === 403) throw new Error('session');
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || 'network');
+      return data;
+    }
+    function settings() {
+      const type = $('connection').value;
+      if (type === 'env') return { proxy: 'env' };
+      if (type === 'manual') {
+        const proxy = $('proxy').value.trim();
+        if (!/^(?:https?|socks5h?):\/\//i.test(proxy)) throw new Error('proxy');
+        return { proxy };
+      }
+      if (type === 'local') return { host: $('hostName').value, ip: $('hostIP').value.trim() };
+      return {};
+    }
+    async function read(input, signal) {
+      const { repo, tag, name } = parseLink(input, P);
+      let data;
+      try {
+        data = await post('read', { target: { repo, tag }, settings: settings() }, signal);
+      } catch (e) {
+        if (!signal?.aborted) notice(message(e.message), true);
+        throw e;
+      }
+      const result = P.makeRelease(repo, data.tag_name, data.assets);
+      if (name && !result.assets.some((a) => a.name === name)) throw new Error('metadata');
+      return { ...result, prerelease: !!data.prerelease, requested: name };
+    }
+    const asset = () =>
+      release?.origin === 'live' ? release.assets.find((a) => a.name === current) : null;
+    const running = () => !!job?.id && !['paused', 'failed', 'done'].includes(job.state);
+    function request() {
+      const a = asset();
+      if (!a) throw new Error('changed');
+      return {
+        target: {
+          repo: release.repo,
+          tag: release.tag,
+          name: a.name,
+          size: a.size,
+          digest: a.digest ? 'sha256:' + a.digest : '',
+        },
+        settings: settings(),
+        mirrors: $('allowMirrors').checked,
+        route: $('mirror').value,
+        workers: Number($('workers').value),
+      };
+    }
+    const routeName = (key) =>
+      ({ auto: tr('自动', 'Automatic'), direct: 'GitHub', net: 'ghproxy.net', ghproxy: 'gh-proxy.com' })[
+        key
+      ] || 'GitHub';
+    function buttons() {
+      const a = asset(),
+        busy = pending || running() || probeBusy,
+        live = release?.origin === 'live';
+      const same = a && job?.repo === release.repo && job.tag === release.tag && job.name === a.name;
+      $('selectedAsset').disabled = !live || busy;
+      $('allowMirrors').disabled = !!(a && !a.digest) || busy;
+      if (a && !a.digest) $('allowMirrors').checked = false;
+      const allow = $('allowMirrors').checked;
+      $('mirror').disabled = !allow || busy || !a;
+      $('quickPing').disabled = busy || !ready;
+      if (!allow) $('mirror').value = 'direct';
+      $('workers').disabled = !a?.digest || busy;
+      $('workers').value = a && !a.digest ? '1' : preferredWorkers;
+      $('testRoutes').disabled = busy || !ready;
+      text('testRoutes', a ? tr('Ping 测速', 'Ping & test') : tr('单独 Ping', 'Ping'));
+      $('startDownload').disabled = busy || !ready || (!a && release?.origin !== 'sample');
+      text(
+        'startDownload',
+        running()
+          ? tr('下载中', 'Downloading')
+          : release?.origin === 'sample'
+            ? tr('读取真实版本', 'Load live release')
+            : same && job.state === 'paused'
+              ? tr('继续下载', 'Resume')
+              : same && job.state === 'failed'
+                ? tr('重试下载', 'Retry')
+                : tr('开始下载', 'Download')
+      );
+      text(
+        'transferTrust',
+        a?.digest
+          ? tr('下载后核对官方 SHA-256', 'Official SHA-256 checked at completion')
+          : a
+            ? tr('缺少官方摘要 · 限直连单线程', 'No official hash · direct only')
+            : tr('文件保存在本机', 'Saved on your device')
+      );
+      $('transferTrust').className = a?.digest ? 'muted verified' : 'muted';
+      text(
+        'routeSummary',
+        {
+          direct: tr('无代理', 'No proxy'),
+          manual: tr('手动代理', 'Custom proxy'),
+          env: tr('环境代理', 'Environment proxy'),
+          local: tr('助手内 hosts', 'In-app hosts'),
+        }[$('connection').value]
+      );
+      $('proxyField').hidden = $('connection').value !== 'manual';
+      const notes = [];
+      if (!live)
+        notes.push(
+          tr(
+            '读取公开仓库或粘贴 GitHub 附件链接后可下载。示例不会自动联网。',
+            'Load a public repository or paste a release asset link. Examples stay offline.'
+          )
+        );
+      else if (!a)
+        notes.push(
+          tr(
+            '请选择一个附件。并列或架构不明确时需要手动确认。',
+            'Pick an asset. Ties and uncertain matches need your input.'
+          )
+        );
+      else {
+        if (release.prerelease) notes.push(tr('当前文件属于预发布版。', 'This is a pre-release.'));
+        if (a !== selection?.lead?.asset || selection?.state !== 'pick')
+          notes.push(
+            tr(
+              '你手动指定了文件，请核对平台和架构。',
+              'Manual selection. Check the platform and architecture.'
+            )
+          );
+        notes.push(tr('测速每条线路最多读取 256 KiB。', 'Tests read up to 256 KiB per route.'));
+        if (a.digest)
+          notes.push(
+            tr('暂停后可换线路复用完整分块。', 'Pause to change routes and reuse completed parts.')
+          );
+        if (allow)
+          notes.push(
+            tr('镜像不可用时回退 GitHub。', 'Falls back to GitHub on mirror connection errors.')
+          );
+      }
+      text('selectionNote', notes.join(' '));
+      for (const id of ['connection', 'proxy', 'hostName', 'hostIP']) $(id).disabled = busy;
+    }
+    function resetProbe() {
+      $('connectivity').hidden = true;
+      probeVersion++;
+      probeBusy = false;
+      measurements = [];
+      renderSpeeds();
+      notice();
+    }
+    function refresh(r, s) {
+      const same = r === release,
+        prev = selection;
+      release = r;
+      selection = s;
+      if (!same || prev?.state !== s?.state || prev?.lead?.asset !== s?.lead?.asset) {
+        current =
+          r?.requested ||
+          (r?.origin === 'live' && s?.state === 'pick' && !r.prerelease ? s.lead.asset.name : '');
+        if (!same) $('allowMirrors').checked = false;
+        if (r || ready) resetProbe();
+      }
+      const live = r?.origin === 'live';
+      $('selectedAsset').replaceChildren(
+        new Option(
+          live ? tr('选择一个文件', 'Choose an asset') : tr('等待读取公开发布页', 'Load a live release'),
+          ''
+        )
+      );
+      if (live)
+        for (const a of r.assets)
+          $('selectedAsset').add(new Option(a.name + ' · ' + size(a.size), a.name));
+      $('selectedAsset').value = current;
+      $('repo').placeholder = 'owner/repo' + tr(' 或 GitHub 发布链接', ' or GitHub release link');
+      buttons();
+      renderSpeeds();
+      if (job) paint(job);
+    }
+    function focus() {
+      $('transfer').scrollIntoView({ block: 'start' });
+      $('selectedAsset').focus({ preventScroll: true });
+    }
+    function renderSpeeds() {
+      const t = $('speedTable');
+      t.hidden = !measurements.length;
+      if (t.hidden) {
+        t.replaceChildren();
+        return;
+      }
+      const cols = [
+        tr('线路', 'Route'),
+        'Ping',
+        'HTTPS',
+        tr('实测速率', 'Sample'),
+        tr('分段', 'Ranges'),
+        tr('使用', 'Select'),
+      ];
+      t.innerHTML =
+        '<div class="measure head">' +
+        cols.map((n) => '<span>' + esc(n) + '</span>').join('') +
+        '</div>' +
+        measurements
+          .map((p) => {
+            const selected = $('mirror').value === p.route,
+              can = !p.error;
+            const cells = [
+              p.ping < 0 ? '—' : p.ping + ' ms',
+              can ? p.latency + ' ms' : '—',
+              can ? size(p.speed) + '/s' : tr('不可用', 'Failed'),
+              can ? (p.range ? tr('支持', 'Yes') : tr('单线', 'Single')) : '—',
+            ];
+            return (
+              '<div class="measure ' +
+              (selected ? 'chosen' : '') +
+              '"><b>' +
+              esc(p.host) +
+              '</b>' +
+              cells
+                .map((v, i) => '<span data-label="' + esc(cols[i + 1]) + '">' + esc(v) + '</span>')
+                .join('') +
+              '<button class="text" data-route="' +
+              p.route +
+              '" ' +
+              (selected || !can || running() ? 'disabled' : '') +
+              '>' +
+              esc(selected ? tr('当前', 'In use') : tr('切换', 'Switch')) +
+              '</button></div>'
+            );
+          })
+          .join('');
+    }
+    $('speedTable').onclick = (e) => {
+      const btn = e.target.closest('button[data-route]');
+      if (!btn || running() || probeBusy || pending) return;
+      $('mirror').value = btn.dataset.route;
+      renderSpeeds();
+    };
+    async function diagnose() {
+      if (probeBusy || running()) return;
+      const version = ++probeVersion;
+      probeBusy = true;
+      buttons();
+      $('connectivity').hidden = false;
+      text('connectivity', tr('正在测试域名连通性…', 'Checking service connectivity…'));
+      try {
+        const results = await post('diagnose', {
+          settings: settings(),
+          mirrors: $('allowMirrors').checked,
+        });
+        if (version !== probeVersion) return;
+        $('connectivity').innerHTML =
+          '<div class="netRow"><b>' +
+          tr('目标', 'Target') +
+          '</b><b>Ping</b><b>HTTPS</b></div>' +
+          results
+            .map(
+              (r) =>
+                '<div class="netRow"><span>' +
+                esc(r.host) +
+                '</span><span>' +
+                esc(r.ping < 0 ? '—' : r.ping + ' ms') +
+                '</span><span>' +
+                esc(r.http ? r.https + ' ms · ' + r.http : tr('未连通', 'Failed')) +
+                '</span></div>'
+            )
+            .join('') +
+          '<p>' +
+          tr(
+            'HTTPS 列为耗时和状态码。4xx 也表示连接成功。代理、临时映射或不支持 ICMP 时 Ping 显示「—」。',
+            'HTTPS shows elapsed time and HTTP status. Even 4xx indicates connectivity. ICMP may be unavailable with a proxy or custom mapping.'
+          ) +
+          '</p>';
+      } catch (e) {
+        if (version === probeVersion) text('connectivity', message(e.message));
+      } finally {
+        if (version === probeVersion) {
+          probeBusy = false;
+          buttons();
+        }
+      }
+    }
+    $('quickPing').onclick = diagnose;
+    $('testRoutes').onclick = async () => {
+      if (!asset()) {
+        $('quickNetwork').scrollIntoView({ block: 'center' });
+        return diagnose();
+      }
+      if (probeBusy || running()) return;
+      const version = ++probeVersion;
+      probeBusy = true;
+      measurements = [];
+      renderSpeeds();
+      buttons();
+      notice(tr('正在请求同一个文件的小段数据…', 'Testing the same file on each route…'));
+      try {
+        const data = await post('probe', request());
+        if (version !== probeVersion) return;
+        measurements = data;
+        const first = data.find((p) => !p.error);
+        notice(
+          first
+            ? tr('本次最快为 ', 'Fastest sample on ') +
+                first.host +
+                tr(
+                  '。HTTPS 包含重定向和响应等待。Ping 不可用或走代理时显示「—」。',
+                  '. HTTPS includes redirects and response time. A dash indicates no ICMP result or a proxy.'
+                )
+            : message('unreachable'),
+          !first
+        );
+        renderSpeeds();
+      } catch (e) {
+        if (version === probeVersion) notice(message(e.message), true);
+      } finally {
+        if (version === probeVersion) {
+          probeBusy = false;
+          buttons();
+        }
+      }
+    };
+    $('networkJump').onclick = () => {
+      $('networkOptions').open = true;
+      $('networkOptions').scrollIntoView({ block: 'center' });
+      $('connection').focus({ preventScroll: true });
+    };
+    $('selectedAsset').onchange = () => {
+      current = $('selectedAsset').value;
+      resetProbe();
+      buttons();
+    };
+    $('mirror').onchange = renderSpeeds;
+    $('allowMirrors').onchange = () => {
+      resetProbe();
+      buttons();
+    };
+    for (const id of ['connection', 'hostName', 'hostIP', 'proxy'])
+      $(id).oninput = () => {
+        resetProbe();
+        buttons();
+        if (id === 'hostName' || id === 'hostIP') clearPlan();
+      };
+    function clearPlan() {
+      hostVersion++;
+      plan = null;
+      $('hostPlan').hidden = $('hostApply').hidden = true;
+    }
+    let hostVersion = 0;
+    async function preview(remove) {
+      clearPlan();
+      const seq = ++hostVersion;
+      const hosts = remove
+        ? { remove: true }
+        : { host: $('hostName').value, ip: $('hostIP').value.trim() };
+      try {
+        const p = await post('hosts', { hosts });
+        if (seq !== hostVersion) return;
+        plan = { ...hosts, revision: p.revision };
+        const lines = [
+          p.path,
+          tr('原映射  ', 'Before  ') + (p.before || '—'),
+          tr('新映射  ', 'After   ') + (p.after || '—'),
+        ];
+        if (!p.changed) lines.push(tr('无需修改。', 'No changes needed.'));
+        if (p.command)
+          lines.push(
+            tr(
+              '权限不足时，在终端执行本次预览对应的命令',
+              'If permission is denied, run this command in Terminal'
+            ),
+            p.command
+          );
+        text('hostPlan', lines.join('\n'));
+        $('hostApply').hidden = !p.changed;
+      } catch (e) {
+        if (seq === hostVersion) text('hostPlan', message(e.message));
+      }
+      if (seq === hostVersion) $('hostPlan').hidden = false;
+    }
+    $('previewWrite').onclick = () => preview(false);
+    $('previewRemove').onclick = () => preview(true);
+    $('hostApply').onclick = async () => {
+      if (!plan) return;
+      const hosts = plan;
+      plan = null;
+      $('hostApply').hidden = true;
+      try {
+        const p = await post('apply', { hosts });
+        text('hostPlan', tr('已修改。备份保存在 ', 'Changes saved. Backup at ') + p.backup);
+        resetProbe();
+      } catch (e) {
+        text('hostPlan', $('hostPlan').textContent + '\n' + message(e.message));
+      }
+    };
+    function paint(s) {
+      job = s;
+      $('fileJob').hidden = !s.id;
+      if (!s.id) {
+        buttons();
+        return;
+      }
+      const now = performance.now();
+      if (last?.id !== s.id) {
+        rate = 0;
+        last = null;
+      }
+      const net = Math.max(0, s.received - s.reused);
+      if (last && now - last.now > 200) rate = Math.max(0, (1000 * (net - last.net)) / (now - last.now));
+      if (!last || now - last.now > 200) last = { id: s.id, net, now };
+      const pct = s.size > 0 ? Math.max(0, Math.min(100, (s.received / s.size) * 100)) : 0;
+      $('transferBar').value = pct;
+      text('jobName', s.name);
+      text('jobPercent', pct.toFixed(1) + '%');
+      const phases = {
+        resolving: tr('核对发布版', 'Checking release'),
+        probing: tr('测速选线', 'Testing routes'),
+        downloading: tr('下载中', 'Downloading'),
+        verifying: tr('正在合并并校验', 'Assembling and verifying'),
+        failed: tr('失败', 'Failed'),
+        paused: tr('已暂停', 'Paused'),
+        done: s.verified
+          ? tr('SHA-256 校验一致', 'SHA-256 matched')
+          : tr('已下载，官方未提供摘要', 'Saved without official hash'),
+      };
+      const stats = [phases[s.state], routeName(s.route), size(s.received) + ' / ' + size(s.size)];
+      if (s.workers) stats.push(s.workers + tr(' 路', ' connections'));
+      if (s.state === 'downloading') {
+        stats.push(size(Math.round(rate)) + '/s');
+        if (rate > 0)
+          stats.push(tr('还需约 ', 'About ') + Math.ceil((s.size - s.received) / rate) + ' s');
+      }
+      if (s.reused) stats.push(tr('续传复用 ', 'Reused ') + size(s.reused));
+      if (s.fallback)
+        stats.push(
+          s.fallback === 'single'
+            ? tr('不支持分段，已改用单线', 'Server ignored ranges. Single connection.')
+            : tr('镜像失败，已回退 GitHub', 'Mirror failed. Using GitHub.')
+        );
+      text('jobStats', stats.join(' · '));
+      text('jobHash', s.digest || '');
+      $('jobResult').className = s.error ? 'note alert' : 'note';
+      text(
+        'jobResult',
+        s.error
+          ? message(s.error)
+          : s.path ||
+              (s.state === 'paused'
+                ? tr(
+                    '可切换线路后继续。只复用已完成的分块。',
+                    'Switch routes and resume. Only complete parts are reused.'
+                  )
+                : tr('请保持桌面程序运行。', 'Keep the desktop app running.'))
+      );
+      $('pauseDownload').hidden = !running();
+      $('openDownload').hidden = s.state !== 'done';
+      buttons();
+      renderSpeeds();
+    }
+    async function poll() {
+      clearTimeout(timer);
+      try {
+        const s = await post('status');
+        ready = true;
+        paint(s);
+        if (running()) timer = setTimeout(poll, 480);
+      } catch (e) {
+        ready = false;
+        buttons();
+        notice(message(e.message), true);
+        if (e.message !== 'session') timer = setTimeout(poll, 3000);
+      }
+    }
+    $('startDownload').onclick = async () => {
+      if (running() || pending || probeBusy || !ready) return;
+      if (release?.origin === 'sample') {
+        $('sourceForm').requestSubmit();
+        return;
+      }
+      pending = true;
+      buttons();
+      notice();
+      try {
+        paint(await post('start', request()));
+        timer = setTimeout(poll, 220);
+      } catch (e) {
+        notice(message(e.message), true);
+        if (e.message === 'busy') poll();
+      } finally {
+        pending = false;
+        buttons();
+      }
+    };
+    $('pauseDownload').onclick = async () => {
+      try {
+        await post('pause', { id: job.id });
+      } catch (e) {
+        notice(message(e.message), true);
+      }
+    };
+    $('openDownload').onclick = async () => {
+      try {
+        await post('folder', { id: job.id });
+      } catch (e) {
+        notice(message(e.message), true);
+      }
+    };
+    poll();
+    return { read, refresh, focus, message };
+  };
+})(globalThis);
+</script>
+    <script>
+/* All repository fields and local labels are treated as text. */
+(function () {
+  'use strict';
+  const A = globalThis.ArchReceipt,
+    P = globalThis.ArchPicker;
+  const $ = (id) => document.getElementById(id);
+  const icon = (id) => '<svg class="i" aria-hidden="true"><use href="#' + id + '"/></svg>';
+  const esc = (value) =>
+    String(value).replace(
+      /[&<>"']/g,
+      (k) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[k]
+    );
+  const choices = (list, sel) =>
+    list
+      .map(
+        ([v, n]) =>
+          '<option value="' + esc(v) + '"' + (sel === v ? ' selected' : '') + '>' + esc(n) + '</option>'
+      )
+      .join('');
+  const size = (n) =>
+    n >= 1048576
+      ? (n / 1048576).toFixed(1) + ' MiB'
+      : n > 1024
+        ? Math.round(n / 1024) + ' KiB'
+        : n + ' B';
+  let en = false,
+    pasteMode = false,
+    release,
+    selection,
+    reference,
+    errorCode = '',
+    active = null,
+    sequence = 0,
+    manualDevice = false;
+  let rows = [],
+    currentReport,
+    timer;
+  const zhNodes = Array.from(document.querySelectorAll('[data-en]')).map((el) => [el, el.textContent]);
+  const tr = (zh, english) => (en ? english : zh);
+  const langs = {
+    windows: 'Windows',
+    macos: 'macOS',
+    linux: 'Linux',
+    ios: 'iOS',
+    android: 'Android',
+    freebsd: 'FreeBSD',
+    apple: 'Apple',
+    elf: 'ELF',
+    'ios-simulator': 'iOS Simulator',
+  };
+  const pref = () => ({ os: $('os').value, arch: $('arch').value, mode: $('mode').value });
+  const link = (url, content, css = '') =>
+    '<a target="_blank" rel="noopener noreferrer" href="' +
+    esc(url) +
+    '" class="' +
+    css +
+    '">' +
+    content +
+    '</a>';
+  const downloader = globalThis.ArchDownload?.({ $, tr, esc, size, P });
+  function toast(message) {
+    clearTimeout(timer);
+    $('toast').hidden = false;
+    $('toast').textContent = message;
+    timer = setTimeout(() => ($('toast').hidden = true), 2700);
+  }
+  function tab(audit) {
+    $('choose').hidden = audit;
+    $('audit').hidden = !audit;
+    $('chooseTab').setAttribute('aria-pressed', String(!audit));
+    $('auditTab').setAttribute('aria-pressed', String(audit));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (audit) renderAudit();
+  }
+  function configure(os, arch, mode) {
+    $('os').value = os;
+    const types = {
+      windows: [
+        ['x64', 'Intel / AMD · x64'],
+        ['arm64', 'ARM64'],
+        ['x86', '32-bit · x86'],
+      ],
+      macos: [
+        ['arm64', 'Apple M · ARM64'],
+        ['x64', 'Intel · x64'],
+      ],
+      linux: [
+        ['x64', 'Intel / AMD · x64'],
+        ['arm64', 'ARM64'],
+        ['arm', 'ARM 32-bit'],
+        ['x86', 'x86'],
+        ['riscv64', 'RISC-V 64'],
+      ],
+      android: [
+        ['arm64', 'ARM64 · v8a'],
+        ['arm', 'ARM · v7a'],
+        ['x64', 'x86_64'],
+        ['x86', 'x86'],
+      ],
+      ios: [['arm64', 'ARM64']],
+    };
+    const extras = {
+      windows: [
+        ['portable', tr('免安装 / 便携', 'Portable / archive')],
+        ['msi', 'MSI'],
+        ['exe', 'EXE'],
+        ['cli', tr('仅带 CLI 标记的包', 'CLI-labelled assets')],
+      ],
+      macos: [
+        ['dmg', 'DMG'],
+        ['archive', tr('压缩包', 'Archive')],
+        ['cli', tr('仅带 CLI 标记的包', 'CLI-labelled assets')],
+      ],
+      linux: [
+        ['deb', 'Debian / Ubuntu · DEB'],
+        ['rpm', 'Fedora / RHEL · RPM'],
+        ['appimage', 'AppImage'],
+        ['archive', tr('压缩包', 'Archive')],
+        ['cli', tr('仅带 CLI 标记的包', 'CLI-labelled assets')],
+      ],
+      android: [
+        ['standard', tr('排除 FOSS 变体', 'Exclude FOSS variants')],
+        ['foss', tr('仅带 FOSS 标记', 'FOSS-labelled only')],
+      ],
+      ios: [],
+    };
+    const auto = {
+      windows: tr('优先图形界面和安装包', 'Prefer desktop installers'),
+      macos: tr('优先磁盘镜像或安装包', 'Prefer DMG or PKG'),
+      linux: tr('优先 AppImage', 'Prefer AppImage'),
+      android: tr('安卓安装包 · APK', 'Android package · APK'),
+      ios: tr('需自行签名或安装授权 · IPA', 'IPA · signing or authorization required'),
+    };
+    const how = {
+      windows: tr(
+        '打开设置 → 系统 → 系统信息，查看“系统类型”。x64 对应 AMD64，基于 ARM 的处理器通常选 ARM64。',
+        'Open Settings → System → About and check System type. x64 is also called AMD64.'
+      ),
+      macos: tr(
+        '苹果菜单 → 关于本机。M 系列芯片选 Apple M，Intel 处理器选 x64。',
+        'Apple menu → About This Mac. M-series chips use ARM64. Intel Macs use x64.'
+      ),
+      linux: tr(
+        '在终端运行 uname -m。x86_64 对应 x64，aarch64 对应 ARM64。还需确认发行版和 libc。',
+        'Run uname -m. x86_64 means x64 and aarch64 means ARM64. Check your distribution and libc as well.'
+      ),
+      android: tr(
+        '在设备规格里查看支持的 ABI。arm64-v8a 选 ARM64。不确定时优先找 universal 包。',
+        'Check your device ABI. arm64-v8a means ARM64. If uncertain, look for a universal build.'
+      ),
+      ios: tr(
+        '较新的 iPhone 和 iPad 使用 ARM64。IPA 文件不能像 App Store 应用一样直接安装。',
+        'Recent iPhones and iPads use ARM64. An IPA needs valid installation authorization.'
+      ),
+    };
+    $('arch').innerHTML = choices([['', tr('不确定', 'Not sure')], ...types[os]], arch);
+    $('mode').innerHTML = choices([['auto', auto[os]], ...extras[os]], mode);
+    $('mode').disabled = !extras[os].length;
+    $('howCpu').textContent = how[os];
+  }
+  async function detect(silent) {
+    const nav = navigator,
+      ua = nav.userAgent,
+      platform = nav.userAgentData?.platform || nav.platform || ua;
+    const os = /android/i.test(ua)
+      ? 'android'
+      : /iPad|iPhone|iPod/.test(ua) || (/Mac/.test(platform) && nav.maxTouchPoints > 1)
+        ? 'ios'
+        : /win/i.test(platform)
+          ? 'windows'
+          : /mac/i.test(platform)
+            ? 'macos'
+            : /linux/i.test(platform)
+              ? 'linux'
+              : '';
+    let arch = os === 'ios' ? 'arm64' : '';
+    try {
+      if (nav.userAgentData?.getHighEntropyValues) {
+        const hint = await nav.userAgentData.getHighEntropyValues(['architecture', 'bitness']);
+        if (['arm', 'x86'].includes(hint.architecture) && ['32', '64'].includes(hint.bitness))
+          arch =
+            hint.architecture === 'arm'
+              ? hint.bitness === '64'
+                ? 'arm64'
+                : 'arm'
+              : hint.bitness === '64'
+                ? 'x64'
+                : 'x86';
+      }
+    } catch {
+      /* Permissions vary. Leave CPU unset when the hint is absent. */
+    }
+    if (os) configure(os, arch, 'auto');
+    $('detectStatus').hidden = false;
+    $('detectStatus').textContent = !os
+      ? tr('无法识别设备，请手动选择。', 'Device unavailable. Choose your target manually.')
+      : !arch
+        ? tr(
+            '浏览器没提供可靠的芯片信息，请手动选择。',
+            'The browser did not report a CPU. Select one manually.'
+          )
+        : tr('已按浏览器提示填写，请核对。', 'Based on browser hints. Check the selection.');
+    manualDevice = true;
+    if (!silent) render();
+  }
+  function modeView() {
+    $('pasteWrap').hidden = !pasteMode;
+    $('repo').parentNode.hidden = pasteMode;
+    $('sourceMode').textContent = pasteMode
+      ? tr('输入仓库', 'Use repository')
+      : tr('粘贴文件名', 'Paste file list');
+    $('sourceHeading').textContent = pasteMode
+      ? tr('本地文件清单', 'Local file list')
+      : tr('GitHub 仓库', 'GitHub repository');
+  }
+  function status(code = '') {
+    errorCode = code;
+    const messages = {
+      loading: tr('正在读取 GitHub 公开发布页…', 'Reading public release data…'),
+      address: tr(
+        '请输入 owner/repo 或 github.com 的仓库、发布页链接。',
+        'Enter owner/repo or a github.com repository or release URL.'
+      ),
+      'not-found': tr(
+        '没找到公开发布版。请检查仓库名或使用具体版本链接。',
+        'No public release found. Check the name or paste a tagged URL.'
+      ),
+      rate: tr(
+        'GitHub 暂时限制请求，可改为粘贴文件名。',
+        'GitHub rate limit reached. Paste filenames instead.'
+      ),
+      list: tr(
+        '请每行提供一个有效文件名，最多 1,000 行。',
+        'Use one valid filename per line, up to 1,000.'
+      ),
+      metadata: tr(
+        '发布页数据不完整或太大，请粘贴文件清单。',
+        'Release data is incomplete or too large. Paste filenames.'
+      ),
+      network: tr(
+        '无法连接 GitHub。可在离线模式下粘贴文件名或试用示例。',
+        'Cannot reach GitHub. Paste filenames or try a local example.'
+      ),
+    };
+    $('status').hidden = !code;
+    $('status').textContent = messages[code] || downloader?.message(code) || messages.network;
+    $('loadRepo').disabled = $('makeTable').disabled = code === 'loading';
+    $('result').inert = $('all').inert = code === 'loading';
+    if (downloader) $('transfer').inert = code === 'loading';
+  }
+  function resetList() {
+    $('all').open = false;
+    $('filter').value = '';
+    $('scope').value = 'all';
+  }
+  function useSample(repo) {
+    active?.abort();
+    sequence++;
+    status();
+    const sample = globalThis.ArchSamples[repo];
+    release = P.makeRelease(repo, sample.tag, sample.assets, 'sample');
+    const [os, arch] =
+      repo === 'termux/termux-app' || repo === 'Flow-Tube/Flow'
+        ? ['android', 'arm64']
+        : repo === 'obsproject/obs-studio'
+          ? ['macos', 'arm64']
+          : repo === 'cli/cli'
+            ? ['linux', 'x64']
+            : ['windows', 'x64'];
+    manualDevice = false;
+    configure(os, arch, 'auto');
+    $('detectStatus').hidden = true;
+    $('repo').value = repo;
+    pasteMode = false;
+    modeView();
+    resetList();
+    render();
+  }
+  async function load(event) {
+    event?.preventDefault();
+    active?.abort();
+    const seq = ++sequence;
+    const controller = new AbortController();
+    active = controller;
+    const timeout = setTimeout(() => controller.abort(), 14000);
+    try {
+      status('loading');
+      const next = pasteMode
+        ? P.pasted($('paste').value)
+        : await (downloader?.read || P.fetchRelease)($('repo').value, controller.signal);
+      if (!manualDevice) await detect(true);
+      if (seq !== sequence) return;
+      release = next;
+      status();
+      resetList();
+      render();
+      if (innerWidth <= 740) $('result').scrollIntoView({ block: 'start' });
+    } catch (e) {
+      if (seq !== sequence) return;
+      release = null;
+      status(e.message || 'network');
+      render();
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  function explain(key) {
+    const info = {
+      metadata: tr('校验、签名或元数据', 'Checksum, signature or metadata'),
+      extra: tr('源码、调试符号或附加组件', 'Source, symbols or extras'),
+      ambiguous: tr('平台或架构标签冲突', 'Conflicting architecture or system tags'),
+      format: tr('未识别为可用安装格式', 'Unsupported package format'),
+      'other-os': tr('适合其他系统', 'Different operating system'),
+      'no-os': tr('缺少明确的系统标签', 'No reliable operating system tag'),
+      'other-cpu': tr('处理器架构不同', 'Different processor'),
+      preference: tr('不符合安装偏好', 'Outside the format preference'),
+      'choose-cpu': tr('需要确认处理器', 'Choose a CPU first'),
+      universal: tr('通用包', 'Universal package'),
+      candidate: tr('符合所选设备', 'Matches the device labels'),
+      'no-cpu': tr('文件名未标明架构，请核对说明。', 'No CPU in the name. Check release notes.'),
+      archive: tr('这是压缩包，需要先解压。', 'Extract this archive before use.'),
+      exe: tr(
+        'EXE 可能是安装器，也可能是独立程序。',
+        'This EXE could be an installer or a standalone program.'
+      ),
+      ios: tr(
+        '安装 IPA 需要有效签名和设备授权。',
+        'An IPA needs valid signing and installation authorization.'
+      ),
+      foss: tr(
+        'FOSS 通常指自由开源构建，功能差异以项目说明为准。',
+        'FOSS usually marks a free and open source build. Check features in the release notes.'
+      ),
+      debug: tr(
+        '带有 debug 标记，使用前请确认维护者说明。',
+        'Marked debug. Read the maintainer’s guidance.'
+      ),
+      distro: tr(
+        '请确认 Linux 发行版支持这个包格式。',
+        'Confirm the distribution supports this format.'
+      ),
+      musl: tr('此版本使用 musl，请核对运行环境。', 'This build targets musl. Check your environment.'),
+      cli: tr('这是命令行版本。', 'This is a command-line build.'),
+    };
+    return info[key] || key;
+  }
+  function render() {
+    $('authorTools').hidden = !release?.repo;
+    $('filter').placeholder = tr('搜索文件名', 'Filter by filename');
+    document
+      .querySelectorAll('[data-sample]')
+      .forEach((b) =>
+        b.setAttribute(
+          'aria-pressed',
+          String(release?.origin === 'sample' && b.dataset.sample === release.repo)
+        )
+      );
+    if (!release) {
+      downloader?.refresh(null, null);
+      if (!errorCode || errorCode === 'loading') {
+        $('result').innerHTML =
+          '<div class="receipt"><div class="ticketBody"><span class="stamp">' +
+          icon('lock') +
+          tr('本地预填', 'Local preview') +
+          '</span><div class="headline">' +
+          esc($('repo').value) +
+          '</div><p class="rationale">' +
+          tr(
+            '确认这是公开仓库后，点“读取”查询发布页。只有仓库名和可选版本号会用于请求，不携带登录凭据。',
+            'Confirm this is a public project, then click Find. Requests use only the project and optional tag, without your credentials.'
+          ) +
+          '</p></div></div>';
+        $('all').hidden = true;
+        selection = null;
+        return;
+      }
+      $('result').innerHTML =
+        '<div class="receipt"><div class="ticketBody"><div class="headline">' +
+        tr('还没有可用的发布清单', 'No release loaded') +
+        '</div><p class="rationale">' +
+        tr('检查地址，或切换至粘贴文件名。', 'Check the URL or paste filenames.') +
+        '</p></div></div>';
+      $('all').hidden = true;
+      selection = null;
+      return;
+    }
+    $('all').hidden = false;
+    const d = pref(),
+      sel = (selection = P.recommend(release, d)),
+      { lead, state, candidates, rows: list } = sel;
+    downloader?.refresh(release, sel);
+    const sample = release.origin === 'sample';
+    const badge = sample
+      ? tr('示例快照', 'Example')
+      : release.prerelease
+        ? tr('预发布', 'Pre-release')
+        : release.repo
+          ? tr('GitHub 发布版', 'GitHub release')
+          : tr('离线清单', 'Offline list');
+    const title = {
+      pick: tr('优先候选', 'Best name match'),
+      check: tr('需要确认', 'Check first'),
+      tie: tr('有多个同级候选', 'Multiple matches'),
+      none: tr('没有合适的包', 'No match'),
+      'need-cpu': tr('还差芯片信息', 'CPU needed'),
+    }[state];
+    const tied = lead ? candidates.filter((c) => c.score === lead.score) : [];
+    let body = '',
+      actions = '';
+    if (lead && state !== 'tie') {
+      const f = lead.asset;
+      body +=
+        '<div class="filename"><code dir="ltr" id="winningName">' +
+        esc(f.name) +
+        '</code><button class="square" id="copy" aria-label="' +
+        tr('复制文件名', 'Copy file name') +
+        '">' +
+        icon('ico-copy') +
+        '</button></div>';
+      body +=
+        '<div class="facts">' +
+        [
+          langs[d.os],
+          lead.arch || tr('架构未知', 'CPU unknown'),
+          lead.kind.toUpperCase(),
+          f.size ? size(f.size) : '',
+        ]
+          .filter(Boolean)
+          .map((x) => '<span>' + esc(x) + '</span>')
+          .join('') +
+        '</div>';
+      const text =
+        state === 'pick'
+          ? tr('文件名与所选设备和安装偏好相符。', 'The filename fits the selected device and format.')
+          : '';
+      body +=
+        '<div class="rationale">' +
+        esc([text, ...lead.notes.map(explain)].filter(Boolean).join(' ')) +
+        '</div>';
+      if (!sample && state === 'pick' && f.href && !release.prerelease)
+        actions += downloader
+          ? '<button class="primary" id="toTransfer">' +
+            icon('download') +
+            tr('加速下载', 'Accelerate') +
+            '</button>'
+          : link(f.href, icon('download') + tr('从 GitHub 下载', 'Download on GitHub'), 'btn primary');
+      else if (release.url)
+        actions += link(release.url, tr('查看原发布页', 'View release') + icon('ext'), 'btn primary');
+      actions +=
+        '<button class="secondary" data-audit="0">' +
+        icon('inspect') +
+        tr('核对下载文件', 'Check download') +
+        '</button>';
+    } else if (state === 'tie') {
+      body +=
+        '<div class="rationale">' +
+        tr(
+          '这些文件的平台和架构匹配程度相同。请根据版本或安装范围选择。',
+          'These files match equally. Check the edition or installation scope.'
+        ) +
+        '</div>';
+      const variants = tied.some((r) => r.notes.includes('foss'));
+      if (variants)
+        body +=
+          '<p class="rationale">' +
+          explain('foss') +
+          ' ' +
+          tr('可在安装偏好中细选。', 'Choose a variant under Package preference.') +
+          '</p>';
+      else if (tied.some((r) => /usersetup/i.test(r.asset.name)))
+        body +=
+          '<p class="rationale">' +
+          tr(
+            'UserSetup 通常只为当前用户安装。需要全机安装时，请查看维护者说明。',
+            'UserSetup usually installs for the current user. Check the notes for a system-wide installation.'
+          ) +
+          '</p>';
+      body += tied
+        .slice(0, 3)
+        .map(
+          (c, i) =>
+            '<div class="row"><code>' +
+            esc(c.asset.name) +
+            '</code><button class="text" style="flex:none" data-audit="' +
+            i +
+            '">' +
+            tr('核对', 'Check') +
+            '</button></div>'
+        )
+        .join('');
+      if (release.url)
+        actions += link(
+          release.url,
+          tr('查看版本说明', 'Review release notes') + icon('ext'),
+          'btn secondary'
+        );
+    } else {
+      body +=
+        '<div class="headline">' +
+        (state === 'need-cpu'
+          ? tr('先选择处理器型号', 'Select a processor')
+          : tr('暂时无法为这台设备推荐', 'No reliable choice for this device')) +
+        '</div><div class="rationale">' +
+        (state === 'need-cpu'
+          ? tr(
+              '这里有按架构区分的版本。请展开“处理器型号”帮助，或手动选择芯片。',
+              'Different builds target different CPUs. Check the processor guide or choose one manually.'
+            )
+          : tr(
+              '请查看附件排除原因。可以换安装偏好，或在项目主页查找其他安装方式。',
+              'Review the list below. Try another package preference or check the project’s installation instructions.'
+            )) +
+        '</div>';
+      if (state === 'need-cpu')
+        actions +=
+          '<button class="primary" id="help">' +
+          tr('查看处理器说明', 'Check processor') +
+          icon('arrow') +
+          '</button>';
+      if (release.url)
+        actions += link(release.url, tr('查看原发布页', 'View release') + icon('ext'), 'btn secondary');
+    }
+    if (release.omitted)
+      body +=
+        '<p class="muted">' +
+        esc(release.omitted) +
+        tr(' 个条目未纳入筛选。', ' entries omitted.') +
+        '</p>';
+    const n = list.length;
+    if (lead && state !== 'tie' && sel.excluded > 0) {
+      const reasons = [
+        ['other-os', tr('其他系统', 'other OS')],
+        ['other-cpu', tr('其他架构', 'other CPU')],
+        ['preference', tr('安装偏好', 'format filter')],
+      ];
+      const counts = reasons.map(([k, name]) => [list.filter((r) => r.reason === k).length, name]);
+      counts.push([sel.excluded - counts.reduce((n, x) => n + x[0], 0), tr('其他附件', 'other assets')]);
+      const bars =
+        '<div class="splitline" aria-hidden="true"><span style="flex:' +
+        candidates.length +
+        '"></span><span style="flex:' +
+        sel.excluded +
+        '"></span></div>';
+      body +=
+        '<button id="exclusions" class="breakdown"><span>' +
+        tr('已排除', 'Filtered') +
+        ' ' +
+        sel.excluded +
+        ' · ' +
+        counts
+          .filter((x) => x[0])
+          .map((x) => x.join(' '))
+          .join(' / ') +
+        '</span>' +
+        icon('down') +
+        '</button>' +
+        bars;
+    }
+    $('result').innerHTML =
+      '<article class="receipt"><div class="ticketTop"><div class="project">' +
+      esc(release.repo || tr('本地文件名', 'Local filenames')) +
+      '<small>' +
+      esc([release.tag, n + tr(' 个附件', ' assets')].filter(Boolean).join(' · ')) +
+      '</small></div><span class="badge">' +
+      badge +
+      '</span></div><div class="cut"></div>' +
+      '<div class="ticketBody"><div class="row"><span class="stamp ' +
+      state +
+      '">' +
+      icon(state === 'pick' ? 'check' : 'tip') +
+      title +
+      '</span><span class="barcode" aria-hidden="true"></span></div>' +
+      body +
+      '</div><div class="ticketFoot">' +
+      actions +
+      '</div></article>';
+    $('allTitle').textContent = tr('查看全部附件', 'All assets') + '  ·  ' + n;
+    $('allSubtitle').textContent = tr(
+      '候选 ' + candidates.length + ' / 排除 ' + sel.excluded,
+      candidates.length + ' eligible / ' + sel.excluded + ' filtered'
+    );
+    renderList();
+  }
+  function renderList() {
+    if (!selection) return;
+    const q = $('filter').value.toLowerCase(),
+      scope = $('scope').value;
+    $('assetList').innerHTML =
+      selection.rows
+        .map((r, i) => {
+          if (
+            !r.asset.name.toLowerCase().includes(q) ||
+            (scope === 'yes' && r.score <= 0) ||
+            (scope === 'no' && r.score > 0)
+          )
+            return '';
+          const subtype = [
+            langs[r.os],
+            r.arch,
+            r.asset.size ? size(r.asset.size) : '',
+            ...A.uniq([r.reason, ...r.notes]).map(explain),
+          ]
+            .filter(Boolean)
+            .join(' · ');
+          const name = '<code dir="ltr">' + esc(r.asset.name) + '</code>';
+          return (
+            '<div class="asset"><div>' +
+            (r.asset.href && r.score > 0 && release.origin === 'live'
+              ? link(r.asset.href, name)
+              : name) +
+            '<small>' +
+            esc(subtype) +
+            '</small></div>' +
+            (r.score > 0
+              ? '<button class="text" data-audit="' + i + '">' + tr('核对', 'Check') + '</button>'
+              : '') +
+            '</div>'
+          );
+        })
+        .join('') || '<p class="asset">' + tr('没有匹配的文件名', 'No matching filenames') + '</p>';
+  }
+  const matrix = [
+    'windows-x64',
+    'windows-arm64',
+    'windows-x86',
+    'macos-x64',
+    'macos-arm64',
+    'macos-universal',
+    'linux-x64',
+    'linux-arm64',
+    'linux-arm',
+    'linux-x86',
+    'linux-riscv64',
+    'ios-arm64',
+    'android-arm64',
+    'android-arm',
+    'android-x64',
+    'android-x86',
+    'freebsd-x64',
+  ];
+  $('matrix').innerHTML = matrix
+    .map((t) => '<label><input type="checkbox" value="' + t + '">' + t + '</label>')
+    .join('');
+  function checkedTargets() {
+    return [...$('matrix').querySelectorAll('input:checked')].map((el) => el.value);
+  }
+  function issue(code) {
+    const messages = {
+      'wrong-label': [
+        '文件名与目标设备矛盾，请核对文件来源。',
+        'The label conflicts with the target you chose.',
+      ],
+      'wrong-abi': [
+        'APK 内原生库与 ABI 文件夹标注不同。',
+        'An APK native library disagrees with its ABI folder.',
+      ],
+      'wrong-os': ['程序格式与目标平台不符。', 'The binary format conflicts with the target platform.'],
+      'wrong-cpu': [
+        '程序头与目标架构不同。安装器有时只显示外层架构，请核实实际程序。',
+        'The header differs from the target CPU. An installer stub may wrap a different payload.',
+      ],
+      'mixed-platform': [
+        '同时识别到不同系统的程序，请逐项确认。',
+        'Multiple platforms found. Check the components.',
+      ],
+      'mixed-cpu': [
+        '包内有不同架构的程序，请核对每个组件。',
+        'Mixed architectures. Check each component.',
+      ],
+      unlabelled: [
+        '缺少完整平台或架构标签。可手动指定期望目标。',
+        'Missing OS or CPU label. Choose the expected target manually.',
+      ],
+      'abi-ok': ['APK 内原生库与各自 ABI 目录相符。', 'APK native libraries match their ABI folders.'],
+      'headers-ok': [
+        '程序头与目标架构、文件格式相符。',
+        'Native headers match the expected CPU and format.',
+      ],
+      'no-native': [
+        '未识别到原生程序。DMG、MSI、DEB 和纯脚本等只能核对可用的摘要。',
+        'No supported native header. DMG, MSI, DEB and scripts can only use digest comparison here.',
+      ],
+      'invalid-header': [
+        '程序头损坏、截断或不支持。',
+        'Invalid, truncated or unsupported native header.',
+      ],
+      'bad-archive': [
+        '无法读完整个压缩包，可能是格式不支持或文件不完整。',
+        'Cannot read the entire archive. It may be incomplete or unsupported.',
+      ],
+      checksum: ['压缩包内部校验未通过。', 'Archive checksum failed.'],
+      path: ['包内路径异常，已停止检查。', 'Unexpected archive path. Inspection stopped.'],
+      duplicate: ['包内路径重复，请人工核对。', 'Duplicate entry path in the archive.'],
+      limit: ['文件或展开内容超过本地限制。', 'Local size or entry limit exceeded.'],
+      decoder: [
+        '浏览器不支持该压缩格式，请使用新版浏览器或 CLI。',
+        'Unsupported decompression. Try a recent browser or the CLI.',
+      ],
+      zip64: ['暂不支持 ZIP64。', 'ZIP64 is unsupported.'],
+      'zip-method': ['暂不支持加密包或此 ZIP 压缩方式。', 'Unsupported ZIP compression or encryption.'],
+      'tar-special': ['暂不支持此 TAR 条目类型。', 'Unsupported TAR entry type.'],
+      'managed-pe': [
+        '这是托管程序集，PE 标记不能准确说明运行架构。',
+        'Managed PE detected. The header can be misleading for AnyCPU.',
+      ],
+      'unknown-cpu': ['未知 CPU 类型。', 'Unknown CPU type.'],
+      'other-abi': ['此平台 ABI 需要人工确认。', 'This ABI needs manual inspection.'],
+      'apk-abi': ['无法确认 APK 的原生库目录结构。', 'Cannot confirm APK ABI layout.'],
+      'universal-apk': ['请核实通用 APK 所需覆盖的架构。', 'Check required ABIs for the universal APK.'],
+      'no-main': ['未找到 IPA 主程序。', 'No main IPA executable was identified.'],
+      nested: [
+        '含有嵌套压缩包。本工具只处理一层，请单独检查内层。',
+        'A nested archive was found. Check the inner file separately.',
+      ],
+      ambiguous: ['文件名包含冲突的平台或架构。', 'Conflicting tags in the filename.'],
+      digest: [
+        '与所选发布附件的 SHA-256 不同。请勿把它当作该版本。',
+        'SHA-256 differs from the selected release asset. Do not treat this as the same file.',
+      ],
+      'hash-missing': [
+        '浏览器未能核对发布页的 SHA-256。',
+        'SHA-256 verification unavailable in this browser.',
+      ],
+      read: ['文件读取失败，请重新选择。', 'Could not read this file. Select it again.'],
+    };
+    return messages[code]?.[en ? 1 : 0] || code;
+  }
+  function referenceView() {
+    const el = $('reference');
+    el.hidden = !reference;
+    if (!reference) {
+      el.replaceChildren();
+      return;
+    }
+    el.innerHTML =
+      '<div class="refrow"><div><small>' +
+      esc(reference.project || tr('手动清单', 'Pasted list')) +
+      ' · ' +
+      esc(reference.target || tr('按文件名', 'By name')) +
+      '</small><div><code>' +
+      esc(reference.name) +
+      '</code></div></div>' +
+      '<button id="removeRef" class="text">' +
+      tr('取消对照', 'Remove') +
+      '</button></div><p>' +
+      (reference.digest
+        ? tr(
+            '请选中下载好的文件，将同时对照发布附件的 SHA-256。',
+            'Choose your download to also compare its SHA-256.'
+          ) +
+          '<br><code>' +
+          esc(reference.digest) +
+          '</code>'
+        : tr('该附件没有可用的 SHA-256，仅比较程序头。', 'No SHA-256 available. Header check only.')) +
+      '</p>';
+  }
+  function setReference(index) {
+    const row = selection?.rows[index];
+    if (!row || row.score <= 0) return;
+    const device = pref();
+    const target = A.target({
+      os: device.os,
+      arch: device.arch || (row.arch === 'universal' && device.os === 'macos' ? 'universal' : ''),
+    });
+    rows = [];
+    reference = {
+      name: row.asset.name,
+      project: [release.repo, release.tag].filter(Boolean).join(' '),
+      target,
+      digest: row.asset.digest,
+    };
+    tab(true);
+  }
+  async function checkFile(file, needsHash) {
+    const api = globalThis.ArchReceipt;
+    if (file.size > api.limits.file) return { scan: api.failed(file.name, file.size, 'limit') };
+    const bytes =
+      file.bytes instanceof Uint8Array ? file.bytes : new Uint8Array(await file.arrayBuffer());
+    const scan = await api.inspect(file.name, bytes);
+    let digest = '';
+    if (needsHash && globalThis.crypto?.subtle) {
+      try {
+        const h = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+        digest = Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join('');
+      } catch {
+        /* Keep the header findings and mark the hash unavailable. */
+      }
+    }
+    return { scan, digest };
+  }
+  async function offThread(file, needsHash) {
+    const units = Array.from(document.querySelectorAll('script[data-inspector]')).map(
+      (el) => el.textContent
+    );
+    if (units.length !== 4 || !window.Worker) return checkFile(file, needsHash);
+    const handler =
+      'self.onmessage=async e=>{try{postMessage(await checkFile(e.data.file,e.data.needsHash))}catch{postMessage(null)}};';
+    const url = URL.createObjectURL(
+      new Blob([...units, checkFile.toString(), handler], { type: 'text/javascript' })
+    );
+    let worker;
+    try {
+      worker = new Worker(url);
+      return await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error('timeout')), 90000);
+        worker.onmessage = (e) => {
+          clearTimeout(timeout);
+          e.data ? resolve(e.data) : reject(new Error('read'));
+        };
+        worker.onerror = (e) => {
+          e.preventDefault();
+          clearTimeout(timeout);
+          reject(new Error('worker'));
+        };
+        worker.postMessage({ file, needsHash });
+      });
+    } catch (e) {
+      if (e.message === 'timeout' || e.message === 'read') throw e;
+      return checkFile(file, needsHash);
+    } finally {
+      worker?.terminate();
+      URL.revokeObjectURL(url);
+    }
+  }
+  let busy = false;
+  async function run(files, demo = false) {
+    if (busy || !files.length) return;
+    if (files.length > 40) {
+      toast(tr('请分批检查，每次最多 40 个文件。', 'Choose up to 40 files per batch.'));
+      return;
+    }
+    const ref = demo ? null : reference;
+    if (ref && files.length > 1) {
+      toast(tr('对照单个附件时，请只选择一个文件。', 'Choose one file when comparing a reference.'));
+      return;
+    }
+    if (demo) reference = null;
+    rows = [];
+    busy = true;
+    $('select').disabled = $('demoAudit').disabled = true;
+    $('progress').hidden = false;
+    renderAudit();
+    try {
+      for (const file of files) {
+        $('progress').textContent =
+          tr('检查中 ', 'Reading ') + (rows.length + 1) + ' / ' + files.length + ' · ' + file.name;
+        let checked;
+        try {
+          checked = await offThread(file, !!ref?.digest);
+        } catch {
+          checked = { scan: A.failed(file.name, file.size || 0) };
+        }
+        rows.push({ ...checked, explicit: ref?.target || '', ref, demo });
+      }
+    } finally {
+      busy = false;
+      $('select').disabled = $('demoAudit').disabled = false;
+      $('progress').hidden = true;
+      renderAudit();
+      if (innerWidth <= 740) $('output').scrollIntoView({ block: 'start' });
+    }
+  }
+  function checkedRecord(row) {
+    const r = A.verdict(row.scan, row.explicit);
+    if (row.ref) r.reference = { ...row.ref };
+    if (row.ref?.digest) {
+      r.sha256 = row.digest || '';
+      r.digestCheck = !r.sha256 ? 'unknown' : r.sha256 === row.ref.digest ? 'match' : 'mismatch';
+      if (r.digestCheck === 'mismatch') {
+        r.headerReason = r.reason;
+        r.status = 'mismatch';
+        r.reason = 'digest';
+        r.covered = [];
+      } else if (r.digestCheck === 'unknown' && r.status === 'match') {
+        r.status = 'review';
+        r.reason = 'hash-missing';
+        r.covered = [];
+      }
+    }
+    return r;
+  }
+  function renderAudit() {
+    referenceView();
+    $('output').hidden = !rows.length;
+    if (!rows.length) {
+      $('records').replaceChildren();
+      currentReport = null;
+      return;
+    }
+    const report = (currentReport = A.report(rows.map(checkedRecord), checkedTargets()));
+    report.example = !!rows[0].demo;
+    if (report.example) report.note = 'Synthetic, non-executable header examples.';
+    const c = report.count;
+    $('summary').textContent =
+      (report.example ? tr('示例 · ', 'Example · ') : '') +
+      tr(
+        c.match + ' 相符 · ' + c.mismatch + ' 不符 · ' + c.review + ' 待确认',
+        c.match + ' matched · ' + c.mismatch + ' mismatched · ' + c.review + ' to review'
+      );
+    $('missing').hidden = !report.missing.length;
+    $('missing').textContent =
+      tr('未通过核对的目标  ', 'Unconfirmed targets  ') + report.missing.join(', ');
+    const labels = {
+      match: tr('相符', 'Match'),
+      review: tr('待确认', 'Review'),
+      mismatch: tr('不符', 'Mismatch'),
+    };
+    $('records').innerHTML = report.records
+      .map((r, i) => {
+        const binary = r.files
+          .map(
+            (f) =>
+              '<div class="proof"><code dir="ltr">' +
+              esc(f.path) +
+              '</code><span>' +
+              esc([f.format, langs[f.os] || f.os, f.arch.join(' + ') || '?', f.detail].join(' · ')) +
+              '</span></div>'
+          )
+          .join('');
+        return (
+          '<article class="card auditRow"><div class="topline"><h3 dir="ltr">' +
+          esc(r.name) +
+          '</h3><span class="verdict ' +
+          r.status +
+          '">' +
+          labels[r.status] +
+          '</span></div>' +
+          '<div class="row"><span class="muted">' +
+          esc(r.format === 'binary' ? tr('单文件', 'Single file') : r.format) +
+          ' · ' +
+          size(r.size) +
+          '</span>' +
+          '<select aria-label="' +
+          tr('目标架构', 'Target') +
+          '" data-target="' +
+          i +
+          '" ' +
+          (r.reference?.target ? 'disabled' : '') +
+          '>' +
+          choices(
+            [
+              ['', tr('自动', 'Auto') + (A.target(r.label) ? ' · ' + A.target(r.label) : '')],
+              ...A.uniq([...matrix, r.explicit].filter(Boolean)).map((v) => [v, v]),
+            ],
+            r.explicit
+          ) +
+          '</select>' +
+          icon('arrow') +
+          '<code>' +
+          esc(r.observed.join(', ') || '—') +
+          '</code></div><p class="rationale">' +
+          esc(issue(r.reason)) +
+          '</p>' +
+          (r.reference
+            ? '<p class="muted">' + tr('对照附件 ', 'Compared with ') + esc(r.reference.name) + '</p>'
+            : '') +
+          (r.digestCheck
+            ? '<div class="hash ' +
+              (r.sha256 ? r.digestCheck : 'review') +
+              '">SHA-256 · ' +
+              esc(labels[r.digestCheck] || tr('未核对', 'Not checked')) +
+              (r.sha256 ? '<br>' + esc(r.sha256) : '') +
+              '</div>'
+            : '') +
+          (binary
+            ? '<details ' +
+              (r.status !== 'match' ? 'open' : '') +
+              '><summary>' +
+              tr('包内证据', 'Header evidence') +
+              ' · ' +
+              r.files.length +
+              '</summary>' +
+              binary +
+              '</details>'
+            : '') +
+          '</article>'
+        );
+      })
+      .join('');
+  }
+  function save(kind) {
+    if (!currentReport) return;
+    const json = kind === 'json';
+    let body = json ? JSON.stringify(currentReport, null, 2) + '\n' : A.markdown(currentReport);
+    if (!json && currentReport.example) body = '**Synthetic header examples**\n\n' + body;
+    const url = URL.createObjectURL(
+      new Blob([body], { type: json ? 'application/json' : 'text/markdown' })
+    );
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ArchReceipt.' + (json ? 'json' : 'md');
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  $('makeTable').onclick = () => {
+    if (!release?.repo) return;
+    const r = globalThis.ArchTable.table(
+      release,
+      currentReport?.example ? [] : currentReport?.records || [],
+      en
+    );
+    const links = r.items.filter((i) => !i.manual).length;
+    $('tableCount').textContent =
+      release.repo + ' · ' + release.tag + ' · ' + links + tr(' 条直链', ' direct links');
+    $('tableBody').value = r.markdown;
+    $('copyStatus').textContent = '';
+    $('tableDialog').showModal();
+  };
+  $('closeTable').onclick = () => $('tableDialog').close();
+  $('saveTable').onclick = () => {
+    const url = URL.createObjectURL(new Blob([$('tableBody').value], { type: 'text/markdown' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'downloads.md';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  };
+  $('copyTable').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('tableBody').value);
+      $('copyStatus').textContent = tr('已复制下载表。', 'Table copied.');
+    } catch {
+      $('tableBody').focus();
+      $('tableBody').select();
+      $('copyStatus').textContent = tr('已选中表格，请手动复制。', 'Table selected. Copy it manually.');
+    }
+  };
+  $('os').onchange = () => {
+    manualDevice = true;
+    const os = $('os').value;
+    configure(os, os === 'ios' ? 'arm64' : '', 'auto');
+    $('detectStatus').hidden = true;
+    render();
+  };
+  $('arch').onchange = $('mode').onchange = () => {
+    manualDevice = true;
+    $('detectStatus').hidden = true;
+    render();
+  };
+  $('detect').onclick = () => detect(false);
+  $('sourceForm').onsubmit = load;
+  $('useList').onclick = load;
+  $('sourceMode').onclick = () => {
+    pasteMode = !pasteMode;
+    sequence++;
+    active?.abort();
+    status();
+    modeView();
+    $(pasteMode ? 'paste' : 'repo').focus();
+  };
+  $('examples').onclick = (e) => {
+    const chosen = e.target.closest('[data-sample]');
+    if (chosen) useSample(chosen.dataset.sample);
+  };
+  $('chooseTab').onclick = () => tab(false);
+  $('auditTab').onclick = () => tab(true);
+  $('filter').oninput = $('scope').onchange = renderList;
+  $('choose').onclick = async (e) => {
+    if (e.target.closest('#toTransfer')) downloader?.focus();
+    if (e.target.closest('#exclusions')) {
+      $('all').open = true;
+      $('filter').value = '';
+      $('scope').value = 'no';
+      renderList();
+      $('all').scrollIntoView({ block: 'start' });
+    }
+    if (e.target.closest('#help')) {
+      $('cpuHelp').open = true;
+      $('arch').focus();
+    }
+    const btn = e.target.closest('[data-audit]');
+    if (btn) setReference(Number(btn.dataset.audit));
+    if (e.target.closest('#copy')) {
+      const label = $('winningName');
+      try {
+        await navigator.clipboard.writeText(label.textContent);
+        toast(tr('已复制文件名', 'Filename copied'));
+      } catch {
+        const range = new Range();
+        range.selectNodeContents(label);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        toast(tr('已选中文件名，请复制', 'Filename selected. Copy it manually.'));
+      }
+    }
+  };
+  $('select').onclick = () => $('files').click();
+  $('files').onchange = () => {
+    const files = [...$('files').files];
+    $('files').value = '';
+    run(files);
+  };
+  $('demoAudit').onclick = () => run(globalThis.ArchFixtures.demo(), true);
+  $('clear').onclick = () => {
+    rows = [];
+    reference = null;
+    renderAudit();
+  };
+  $('reference').onclick = (e) => {
+    if (e.target.closest('#removeRef') && !busy) {
+      reference = null;
+      rows = [];
+      renderAudit();
+    }
+  };
+  $('targets').onchange = renderAudit;
+  $('records').onchange = (e) => {
+    if (e.target.matches('[data-target]')) {
+      rows[Number(e.target.dataset.target)].explicit = e.target.value;
+      renderAudit();
+    }
+  };
+  $('markdown').onclick = () => save('markdown');
+  $('json').onclick = () => save('json');
+  for (const name of ['dragover', 'drop']) document.addEventListener(name, (e) => e.preventDefault());
+  $('drop').ondragover = () => {
+    $('drop').classList.add('over');
+  };
+  $('drop').ondragleave = () => {
+    $('drop').classList.remove('over');
+  };
+  $('drop').ondrop = (e) => {
+    e.preventDefault();
+    $('drop').classList.remove('over');
+    run([...e.dataTransfer.files]);
+  };
+  $('lang').onclick = () => {
+    const d = pref();
+    en = !en;
+    document.documentElement.lang = en ? 'en' : 'zh-CN';
+    document.title = tr('ArchReceipt · GitHub 下载助手', 'ArchReceipt · GitHub release picker');
+    $('lang').textContent = tr('EN', '中文');
+    $('lang').lang = tr('en', 'zh-CN');
+    $('lang').setAttribute('aria-label', tr('Switch to English', '切换到简体中文'));
+    for (const [el, zh] of zhNodes) el.textContent = en ? el.dataset.en : zh;
+    $('detectStatus').hidden = true;
+    configure(d.os, d.arch, d.mode);
+    modeView();
+    status(errorCode);
+    render();
+    renderAudit();
+  };
+  const preset = new URLSearchParams(location.hash.slice(1)).get('repo');
+  if (preset) {
+    configure('windows', '', 'auto');
+    try {
+      const parsed = P.parseRepo(preset);
+      $('repo').value =
+        parsed.repo + (parsed.tag ? '/releases/tag/' + encodeURIComponent(parsed.tag) : '');
+    } catch {
+      status('address');
+    }
+    render();
+  } else useSample('localsend/localsend');
+})();
+</script>
+  </body>
+</html>
